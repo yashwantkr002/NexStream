@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   server:{
     proxy:{
-      "/api":"http://localhost:8000/",
+      "/api":"https://youtube-l87h.onrender.com",
       // "api":"https://rcr14g0x-8000.inc1.devtunnels.ms/",
     }
   },
