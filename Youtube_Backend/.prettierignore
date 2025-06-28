@@ -1,0 +1,17 @@
+/node_modules
+/dist
+/build
+/coverage
+.env
+*.log
+/package-lock.json
+/yarn.lock
+*.min.js
+/public
+.next
+/out
+/tmp
+.cache
+.idea
+.vscode
+.DS_Store
