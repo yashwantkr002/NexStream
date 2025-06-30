@@ -1,9 +1,16 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+
+
+.fade-in {
+  animation: fadeIn 0.4s ease forwards;
+  opacity: 0;
 }
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
 
 .logo {
   height: 6em;
@@ -33,30 +40,3 @@
   }
 }
 
-.card {
-  padding: 2em;
-}
-
-.read-the-docs {
-  color: #888;
-}
-
-* {
-  margin: 0;
-}
-
-body {
-  font-family: 'Roboto', sans-serif;
-  background-color: #f9f9f9;
-}
-
-.app {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-
-.app__page {
-  display: flex;
-  flex: 1;
-}

@@ -3,7 +3,7 @@ import { createSlice } from '@reduxjs/toolkit';
 const uiSlice = createSlice({
   name: 'ui',
   initialState: {
-    sidebarOpen: true,
+    sidebarOpen: false,
     darkMode: localStorage.getItem('darkMode') === 'true',
     uploadModalOpen: false,
     createPlaylistModalOpen: false,

@@ -20,14 +20,12 @@ const StudioVideos = () => {
     totalVideos: 0
   });
 
-  // Redirect to login if not logged in
   useEffect(() => {
     if (!isLoggedIn) {
       navigate('/login', { state: { from: '/studio/videos' } });
     }
   }, [isLoggedIn, navigate]);
 
-  // Fetch creator's videos
   useEffect(() => {
     if (isLoggedIn && user?._id) {
       setIsLoading(true);
@@ -37,7 +35,7 @@ const StudioVideos = () => {
         limit: pagination.limit
       })
         .then(res => {
-          setVideos(res.data.videos || res.data||[]);
+          setVideos(res.data.videos || res.data || []);
           setPagination(prev => ({
             ...prev,
             totalPages: res.totalPages || 0,
@@ -52,34 +50,29 @@ const StudioVideos = () => {
     }
   }, [isLoggedIn, user, pagination.page]);
 
-  if (!isLoggedIn) {
-    return <LoadingSpinner />;
-  }
-
   const handlePageChange = (page) => {
     setPagination(prev => ({ ...prev, page }));
   };
 
   const handleDeleteVideo = (videoId) => {
     if (window.confirm('Are you sure you want to delete this video?')) {
-      // In a real app, dispatch an action to delete the video
       dispatch(deleteVideo(videoId))
         .unwrap()
-        .then(() => {
-          alert('Video deleted successfully.');
-        })
-        .catch((err) => {
-          console.error('Failed to delete:', err);
-          alert(err);
-        });
-      // For now, just remove it from the list
+        .then(() => alert('Video deleted successfully.'))
+        .catch(err => alert(err));
       setVideos(prev => prev.filter(video => video._id !== videoId));
     }
   };
 
+  const formatDuration = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
   return (
-    <div className="container mx-auto px-4 py-6">
-      <div className="flex justify-between items-center mb-6">
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <h1 className="text-2xl font-bold text-white">Your Videos</h1>
         <button
           onClick={() => navigate('/studio/upload')}
@@ -115,108 +108,80 @@ const StudioVideos = () => {
           </button>
         </div>
       ) : (
-        <>
-          <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Video
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Visibility
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Date
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Views
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {videos.map(video => (
-                  <tr key={video._id}>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <Link to={`/watch/${video._id}`}>
-                        <div className="flex items-center">
-                          <div className="flex-shrink-0 h-20 w-32 relative">
-                            <img
-                              className="h-full w-full object-cover"
-                              src={video.thumbnail}
-                              alt={video.title}
-                            />
-                            <div className="absolute bottom-1 right-1 bg-black bg-opacity-70 text-white text-xs px-1 py-0.5 rounded">
-                              {formatDuration(video.duration)}
-                            </div>
-                          </div>
-                          <div className="ml-4">
-                            <div className="text-sm font-medium text-gray-900">{video.title}</div>
-                            <div className="text-sm text-gray-500 truncate max-w-xs">{video.description}</div>
-                          </div>
-                        </div>
-                      </Link>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${video.isPublished
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-800'
-                        }`}>
-                        {video.isPublished ? 'Public' : 'Private'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {new Date(video.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {video.views}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex space-x-2">
-                        <Link
-                          to={`/edit/${video._id}`}
-                          className="text-indigo-600 hover:text-indigo-900"
-                        >
-                          Edit
-                        </Link>
-                        <button
-                          onClick={() => handleDeleteVideo(video._id)}
-                          className="text-red-600 hover:text-red-900"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination */}
-          {pagination.totalPages > 1 && (
-            <div className="mt-8 flex justify-center">
-              <Pagination
-                currentPage={pagination.page}
-                totalPages={pagination.totalPages}
-                onPageChange={handlePageChange}
-              />
+        <div className="w-full overflow-x-auto">
+  <table className="min-w-[700px] w-full table-auto divide-y divide-gray-200">
+    <thead className="bg-gray-100">
+      <tr>
+        <th className="px-4 py-2 text-left text-xs font-semibold text-gray-700 uppercase">Video</th>
+        <th className="px-4 py-2 text-left text-xs font-semibold text-gray-700 uppercase">Visibility</th>
+        <th className="px-4 py-2 text-left text-xs font-semibold text-gray-700 uppercase">Date</th>
+        <th className="px-4 py-2 text-left text-xs font-semibold text-gray-700 uppercase">Views</th>
+        <th className="px-4 py-2 text-left text-xs font-semibold text-gray-700 uppercase">Actions</th>
+      </tr>
+    </thead>
+    <tbody className="bg-white divide-y divide-gray-200">
+      {videos.map((video) => (
+        <tr key={video._id}>
+          <td className="px-4 py-3">
+            <Link to={`/watch/${video._id}`} className="flex items-center gap-3">
+              <div className="h-20 w-32 flex-shrink-0 relative">
+                <img
+                  src={video.thumbnail}
+                  alt={video.title}
+                  className="h-full w-full object-cover rounded"
+                />
+                <span className="absolute bottom-1 right-1 bg-black bg-opacity-70 text-white text-xs px-1 py-0.5 rounded">
+                  {formatDuration(video.duration)}
+                </span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-medium text-gray-900 line-clamp-2">{video.title}</span>
+                <span className="text-sm text-gray-500 truncate">{video.description}</span>
+              </div>
+            </Link>
+          </td>
+          <td className="px-4 py-3">
+            <span className={`px-2 inline-flex text-xs font-semibold rounded-full ${video.isPublished ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+              {video.isPublished ? 'Public' : 'Private'}
+            </span>
+          </td>
+          <td className="px-4 py-3 text-sm text-gray-500">
+            {new Date(video.createdAt).toLocaleDateString()}
+          </td>
+          <td className="px-4 py-3 text-sm text-gray-500">
+            {video.views}
+          </td>
+          <td className="px-4 py-3 text-sm whitespace-nowrap">
+            <div className="flex space-x-2">
+              <Link to={`/edit/${video._id}`} className="text-indigo-600 hover:text-indigo-900">Edit</Link>
+              <button
+                onClick={() => handleDeleteVideo(video._id)}
+                className="text-red-600 hover:text-red-900"
+              >
+                Delete
+              </button>
             </div>
-          )}
-        </>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+
+      )}
+
+      {pagination.totalPages > 1 && (
+        <div className="mt-8 flex justify-center">
+          <Pagination
+            currentPage={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
       )}
     </div>
   );
 };
 
-// Helper function to format duration
-const formatDuration = (seconds) => {
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
-  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-};
-
-export default StudioVideos; 
+export default StudioVideos;

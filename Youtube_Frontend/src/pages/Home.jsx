@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {fetchAllVideos, fetchVideosByCategory } from '../store/slices/videoSlice';
+import { fetchAllVideos, fetchVideosByCategory } from '../store/slices/videoSlice';
 import VideoCard from '../components/videos/VideoCard';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Pagination from '../components/common/Pagination';
@@ -10,7 +10,7 @@ const Home = () => {
   const { videos, isLoading, error, pagination } = useSelector((state) => state.videos);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
-  
+
   const categories = [
     { id: 'all', name: 'All' },
     { id: 'music', name: 'Music' },
@@ -24,6 +24,7 @@ const Home = () => {
     { id: 'travel', name: 'Travel & Events' },
     { id: 'film', name: 'Film & Animation' },
   ];
+
   useEffect(() => {
     if (selectedCategory === 'all') {
       dispatch(fetchAllVideos({ page: currentPage, limit: 12 }));
@@ -42,11 +43,12 @@ const Home = () => {
     setCurrentPage(page);
     window.scrollTo(0, 0);
   };
+
   return (
-    <div className="container-custom py-6">
-      {/* Categories */}
+    <div className="sm:px-6 md:px-8 ">
+      {/* Categories (Desktop only) */}
       <div className="mb-6 overflow-x-auto pb-2 scrollbar-hide">
-        <div className="hidden  md:flex md:flex-wrap gap-2">
+        <div className="hidden md:flex md:flex-wrap gap-2">
           {categories.map((category) => (
             <button
               key={category.id}
@@ -81,11 +83,9 @@ const Home = () => {
         </div>
       ) : (
         <>
-          <div className="video-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 md:gap-6">
             {videos.map((video) => (
-              <div key={video._id} className="fade-in" style={{ animationDelay: `${videos.indexOf(video) * 0.05}s` }}>
-                <VideoCard video={video} />
-              </div>
+              <VideoCard key={video._id} video={video} />
             ))}
           </div>
 

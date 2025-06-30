@@ -15,8 +15,8 @@ const Trending = () => {
   }, [dispatch, pagination.page, pagination.limit]);
   
   return (
-    <div className="container mx-auto px-4 py-6">
-      <h1 className="text-2xl font-medium mb-6">Trending Videos</h1>
+    <div className="container mx-auto md:px-4 md:py-6">
+      <h1 className="text-2xl text-white font-medium my-2 md:my-6">Trending Videos</h1>
       
       {/* Video content */}
       <div className="min-h-[60vh]">
@@ -42,7 +42,7 @@ const Trending = () => {
           </p>
         </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 md:gap-6 ">
             {videos.map(video => (
               <VideoCard key={video._id} video={video} />
             ))}

@@ -149,12 +149,12 @@ const Watch = () => {
   }
 
   return (
-    <div className="container-custom py-6">
+    <div className=" py-6">
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Main content */}
         <div className="lg:w-2/3 xl:w-3/4">
           {/* Video Player */}
-          <div className="rounded-lg overflow-hidden bg-gray-900 aspect-video shadow-lg mb-4">
+          <div className="rounded-lg overflow-hidden bg-gray-900 aspect-video shadow-lg mb-4 ">
             <VideoPlayer video={currentVideo} />
           </div>
 

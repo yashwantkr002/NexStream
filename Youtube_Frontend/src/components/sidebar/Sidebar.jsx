@@ -18,7 +18,7 @@ const Sidebar = () => {
   const { subscribedChannels } = useSelector(state => state.subscriptions);
   
   return (
-    <aside className="w-64 h-screen bg-white overflow-y-auto fixed left-0 top-14 pt-2 pb-4 md:block">
+    <aside className="w-64 h-screen bg-white overflow-y-auto fixed left-0 top-14 pt-2 pb-4 md:block z-20">
       <div className="mb-4">
         <NavLink 
           to="/" 

@@ -3,12 +3,10 @@ import PropTypes from 'prop-types';
 import formatViews from '../../utils/formatViews';
 import { formatDuration } from '../../utils/formatDuration';
 import { formatDistanceToNow } from 'date-fns';
-import { useSelector } from 'react-redux';
 
 const VideoCard = ({ video }) => {
-  if (!video) {
-    return null;
-  }
+  if (!video) return null;
+
   const {
     _id,
     title,
@@ -18,41 +16,45 @@ const VideoCard = ({ video }) => {
     duration,
     user
   } = video;
+
   return (
-    <div className="flex flex-col mb-4">
-      <Link to={`/watch/${_id}`} className="relative block w-full h-0 pb-[56.25%] overflow-hidden rounded-lg">
-        <img 
-          src={thumbnail} 
+    <div className="flex flex-col w-full mb-5">
+      {/* Thumbnail */}
+      <Link to={`/watch/${_id}`} className="relative w-full aspect-video rounded-xl overflow-hidden">
+        <img
+          src={thumbnail}
           alt={title}
-          className="absolute top-0 left-0 w-full h-full object-cover"
+          className="w-full h-full object-cover"
         />
-        <span className="absolute bottom-1 right-1 bg-black bg-opacity-70 text-white text-xs px-1 py-0.5 rounded">
+        <span className="absolute bottom-1 right-1 bg-black bg-opacity-80 text-white text-xs px-1.5 py-0.5 rounded-sm">
           {formatDuration(duration)}
         </span>
       </Link>
-      
-      <div className="flex mt-2">
-        <Link to={`/channel/${user._id}`} className="flex-shrink-0 mr-2">
-          <img 
-            src={user?.avatar} 
+
+      {/* Info */}
+      <div className="flex mt-3">
+        <Link to={`/channel/${user._id}`} className="flex-shrink-0 mr-3">
+          <img
+            src={user?.avatar || "/default-avatar.png"}
             alt={user?.fullName}
             className="w-9 h-9 rounded-full object-cover"
           />
         </Link>
-        
         <div className="flex-1 min-w-0">
-          <Link to={`/watch/${_id}`} className="text-sm font-medium line-clamp-2 mb-1 hover:text-blue-600">
+          <Link
+            to={`/watch/${_id}`}
+            className="text-sm font-semibold text-gray-900 dark:text-white leading-snug line-clamp-2 hover:text-blue-600"
+          >
             {title}
           </Link>
-          
-          <Link to={`/channel/${user._id}`} className="text-xs text-gray-600 hover:text-gray-900 block mb-1">
+          <Link
+            to={`/channel/${user._id}`}
+            className="text-xs text-gray-600 dark:text-gray-400 block mt-0.5"
+          >
             {user?.fullName}
           </Link>
-          
-          <div className="text-xs text-gray-600">
-            <span>{formatViews(views)} views</span>
-            <span className="mx-1">•</span>
-            <span>{formatDistanceToNow(new Date(createdAt), { addSuffix: true })}</span>
+          <div className="text-xs text-gray-600 dark:text-gray-400">
+            {formatViews(views)} views • {formatDistanceToNow(new Date(createdAt), { addSuffix: true })}
           </div>
         </div>
       </div>
@@ -69,13 +71,12 @@ VideoCard.propTypes = {
     duration: PropTypes.number.isRequired,
     createdAt: PropTypes.string.isRequired,
     user: PropTypes.shape({
-    username: PropTypes.string.isRequired,
-    avatar: PropTypes.string,
-    fullName: PropTypes.string,
-    _id: PropTypes.string,
+      username: PropTypes.string,
+      avatar: PropTypes.string,
+      fullName: PropTypes.string,
+      _id: PropTypes.string,
     }).isRequired,
   }).isRequired,
-  horizontal: PropTypes.bool,
 };
 
 export default VideoCard;

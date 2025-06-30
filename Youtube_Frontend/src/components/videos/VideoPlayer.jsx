@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {addToWatchHistory } from '../../store/slices/videoSlice';
+import { addToWatchHistory } from '../../store/slices/videoSlice';
 import { formatDistanceToNow } from 'date-fns';
 import VideoService from '../../services/video.service';
 
@@ -11,17 +11,14 @@ import VolumeIcon from '../icons/VolumeIcon';
 import MuteIcon from '../icons/MuteIcon';
 import FullscreenIcon from '../icons/FullscreenIcon';
 
-
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
     this.state = { hasError: false };
   }
-
   static getDerivedStateFromError() {
     return { hasError: true };
   }
-
   componentDidCatch(error, errorInfo) {
     console.error("Error caught by ErrorBoundary:", error, errorInfo);
   }
@@ -40,11 +37,12 @@ class ErrorBoundary extends React.Component {
 const VideoPlayer = ({ video }) => {
   const dispatch = useDispatch();
   const { isLoggedIn } = useSelector(state => state.auth);
-  const currentVideo = useSelector(state => state.videos.currentVideo);
+
   const videoRef = useRef(null);
   const progressRef = useRef(null);
   const volumeRef = useRef(null);
   const controlsTimerRef = useRef(null);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -52,14 +50,13 @@ const VideoPlayer = ({ video }) => {
   const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
-  // Track if view has been incremented for this video
   const [viewIncremented, setViewIncremented] = useState(false);
 
+  // Helpers
   const formatTime = (time) => {
-    if (!Number.isFinite(time) || time < 0) return "0:00";
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60);
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    const min = Math.floor(time / 60);
+    const sec = Math.floor(time % 60).toString().padStart(2, '0');
+    return `${min}:${sec}`;
   };
 
   const formatViewCount = (count) => {
@@ -68,46 +65,11 @@ const VideoPlayer = ({ video }) => {
     return count;
   };
 
+  // Handlers
   const togglePlay = () => {
     if (!videoRef.current) return;
-    if (isPlaying) {
-      videoRef.current.pause();
-    } else {
-      videoRef.current.play();
-    }
+    isPlaying ? videoRef.current.pause() : videoRef.current.play();
     setIsPlaying(!isPlaying);
-  };
-
-  const handleTimeUpdate = () => {
-    if (!videoRef.current) return;
-    setCurrentTime(videoRef.current.currentTime);
-    if (progressRef.current) {
-      const percentage = (videoRef.current.currentTime / videoRef.current.duration) * 100;
-      progressRef.current.style.width = `${percentage}%`;
-    }
-  };
-
-  const handleMetadataLoaded = () => {
-    if (videoRef.current) {
-      setDuration(videoRef.current.duration);
-    }
-  };
-
-  const handleSeek = (e) => {
-    const bounds = e.currentTarget.getBoundingClientRect();
-    const percentage = (e.clientX - bounds.left) / bounds.width;
-    if (videoRef.current && videoRef.current.duration) {
-      videoRef.current.currentTime = percentage * videoRef.current.duration;
-    }
-  };
-
-  const handleVolumeChange = (e) => {
-    const newVolume = parseFloat(e.target.value);
-    setVolume(newVolume);
-    if (videoRef.current) {
-      videoRef.current.volume = newVolume;
-      setIsMuted(newVolume === 0);
-    }
   };
 
   const toggleMute = () => {
@@ -116,46 +78,63 @@ const VideoPlayer = ({ video }) => {
       videoRef.current.volume = volume;
       setIsMuted(false);
     } else {
-      setVolume(videoRef.current.volume); // preserve current
+      setVolume(videoRef.current.volume);
       videoRef.current.volume = 0;
       setIsMuted(true);
     }
   };
 
   const toggleFullscreen = () => {
-    const playerContainer = document.querySelector('.video-player');
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
     if (!isFullscreen) {
-      playerContainer.requestFullscreen?.() ||
-      playerContainer.webkitRequestFullscreen?.() ||
-      playerContainer.msRequestFullscreen?.();
+      if (videoEl.requestFullscreen) videoEl.requestFullscreen();
+      else if (videoEl.webkitEnterFullscreen) videoEl.webkitEnterFullscreen(); // iOS Safari
+      else if (videoEl.webkitRequestFullscreen) videoEl.webkitRequestFullscreen();
+      else if (videoEl.msRequestFullscreen) videoEl.msRequestFullscreen();
     } else {
       document.exitFullscreen?.() ||
-      document.webkitExitFullscreen?.() ||
-      document.msExitFullscreen?.();
+        document.webkitExitFullscreen?.() ||
+        document.msExitFullscreen?.();
+    }
+
+    if (videoEl.paused) {
+      videoEl.play();
+      setIsPlaying(true);
     }
   };
 
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(
-        Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement)
-      );
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
-    document.addEventListener('msfullscreenchange', handleFullscreenChange);
+  const handleTimeUpdate = () => {
+    const current = videoRef.current?.currentTime || 0;
+    const total = videoRef.current?.duration || 1;
+    setCurrentTime(current);
+    if (progressRef.current) {
+      progressRef.current.style.width = `${(current / total) * 100}%`;
+    }
+  };
 
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
-      document.removeEventListener('msfullscreenchange', handleFullscreenChange);
-      clearTimeout(controlsTimerRef.current);
-    };
-  }, []);
+  const handleSeek = (e) => {
+    const bounds = e.currentTarget.getBoundingClientRect();
+    const clickX = e.clientX - bounds.left;
+    const percent = clickX / bounds.width;
+    if (videoRef.current) {
+      videoRef.current.currentTime = percent * videoRef.current.duration;
+    }
+  };
 
-  useEffect(() => {
-    setViewIncremented(false); // reset when video changes
-  }, [video?._id]);
+  const handleVolumeChange = (e) => {
+    const newVol = parseFloat(e.target.value);
+    setVolume(newVol);
+    if (videoRef.current) {
+      videoRef.current.volume = newVol;
+      setIsMuted(newVol === 0);
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    if (videoRef.current) setDuration(videoRef.current.duration);
+  };
 
   const handlePlay = async () => {
     setIsPlaying(true);
@@ -163,15 +142,8 @@ const VideoPlayer = ({ video }) => {
       try {
         await VideoService.incrementVideoViews(video._id);
         setViewIncremented(true);
-        
-        // Dispatch to Redux to add to history
-      if (isLoggedIn) {
-        dispatch(addToWatchHistory(video._id));
-      }
-
-      } catch (err) {
-        // Optionally handle error
-      }
+        if (isLoggedIn) dispatch(addToWatchHistory(video._id));
+      } catch (err) {}
     }
   };
 
@@ -183,7 +155,35 @@ const VideoPlayer = ({ video }) => {
     }, 3000);
   };
 
- 
+  // Effects
+  useEffect(() => {
+    const fullscreenHandler = () => {
+      setIsFullscreen(
+        Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.msFullscreenElement
+        )
+      );
+    };
+
+    document.addEventListener('fullscreenchange', fullscreenHandler);
+    document.addEventListener('webkitfullscreenchange', fullscreenHandler);
+    document.addEventListener('msfullscreenchange', fullscreenHandler);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', fullscreenHandler);
+      document.removeEventListener('webkitfullscreenchange', fullscreenHandler);
+      document.removeEventListener('msfullscreenchange', fullscreenHandler);
+      clearTimeout(controlsTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    setViewIncremented(false);
+  }, [video?._id]);
+
+  // JSX
   return (
     <ErrorBoundary>
       <div className="video-player w-full relative overflow-hidden bg-black">
@@ -197,46 +197,45 @@ const VideoPlayer = ({ video }) => {
             className="w-full h-full object-contain"
             src={video?.videoUrl}
             poster={video?.thumbnail}
+            autoPlay
             onTimeUpdate={handleTimeUpdate}
-            onLoadedMetadata={handleMetadataLoaded}
+            onLoadedMetadata={handleLoadedMetadata}
             onPlay={handlePlay}
             onPause={() => setIsPlaying(false)}
             onClick={(e) => e.stopPropagation()}
-            autoPlay
           />
-          {/* Video Controls */}
+
+          {/* Controls */}
           <div
             className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 transition-opacity duration-300 ${showControls ? 'opacity-100' : 'opacity-0'}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-full h-1 bg-gray-600 rounded-full mb-4 cursor-pointer" onClick={handleSeek}>
-              <div className="h-full bg-red-600 rounded-full relative" ref={progressRef}></div>
+              <div className="h-full bg-red-600 rounded-full" ref={progressRef}></div>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-4">
-                <button onClick={togglePlay} className="text-white hover:text-gray-300">
+                <button onClick={togglePlay} className="text-white">
                   {isPlaying ? <PauseIcon className="w-6 h-6" /> : <PlayIcon className="w-6 h-6" />}
                 </button>
-                <div className="flex items-center">
-                  <button onClick={toggleMute} className="text-white hover:text-gray-300 mr-2">
-                    {isMuted ? <MuteIcon className="w-6 h-6" /> : <VolumeIcon className="w-6 h-6" />}
-                  </button>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.01"
-                    value={isMuted ? 0 : volume}
-                    onChange={handleVolumeChange}
-                    className="w-20 accent-red-600"
-                    ref={volumeRef}
-                  />
-                </div>
+                <button onClick={toggleMute} className="text-white">
+                  {isMuted ? <MuteIcon className="w-6 h-6" /> : <VolumeIcon className="w-6 h-6" />}
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={isMuted ? 0 : volume}
+                  onChange={handleVolumeChange}
+                  ref={volumeRef}
+                  className="w-20 accent-red-600"
+                />
                 <span className="text-white text-sm">
                   {formatTime(currentTime)} / {formatTime(duration)}
                 </span>
               </div>
-              <button onClick={toggleFullscreen} className="text-white hover:text-gray-300">
+              <button onClick={toggleFullscreen} className="text-white">
                 <FullscreenIcon className="w-6 h-6" />
               </button>
             </div>
@@ -246,10 +245,9 @@ const VideoPlayer = ({ video }) => {
         {/* Video Info */}
         <div className="mt-4 px-4">
           <h1 className="text-xl font-bold mb-2">{video?.title}</h1>
-          <div className="flex flex-wrap justify-between items-center mb-4">
-            <div className="text-gray-600 text-sm">
-              {formatViewCount(video?.views || 0)} views • {video?.createdAt ? formatDistanceToNow(new Date(video.createdAt), { addSuffix: true }) : 'recently'}
-            </div>
+          <div className="text-gray-600 text-sm">
+            {formatViewCount(video?.views || 0)} views •{" "}
+            {video?.createdAt ? formatDistanceToNow(new Date(video.createdAt), { addSuffix: true }) : "recently"}
           </div>
         </div>
       </div>

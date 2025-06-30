@@ -1,7 +1,11 @@
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
-import { fetchSavedVideos, fetchWatchHistory, fetchLikedVideos } from "../store/slices/videoSlice";
+import {
+  fetchSavedVideos,
+  fetchWatchHistory,
+  fetchLikedVideos,
+} from "../store/slices/videoSlice";
 import { fetchUserPlaylists } from "../store/slices/playlistSlice";
 import VideoCard from "../components/videos/VideoCard";
 import PlaylistCard from "../components/PlaylistCard";
@@ -58,7 +62,7 @@ const Library = () => {
   }
 
   return (
-    <div className="container-custom py-8">
+    <div className="container-custom py-8 px-4 sm:px-6 lg:px-8">
       <div className="pb-4 border-b dark:border-gray-700">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Library</h1>
       </div>
@@ -70,13 +74,16 @@ const Library = () => {
       )}
 
       {/* History Section */}
-      <section className="mt-8">
+      <section className="mt-8 w-full">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <ClockIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">History</h2>
           </div>
-          <Link to="/history" className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors">
+          <Link
+            to="/history"
+            className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors"
+          >
             See all
           </Link>
         </div>
@@ -85,16 +92,17 @@ const Library = () => {
           <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg text-center">
             <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300">No watch history</h3>
             <p className="mt-2 text-gray-500 dark:text-gray-400">Videos you watch will appear here</p>
-            <Link to="/" className="mt-4 inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+            <Link
+              to="/"
+              className="mt-4 inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            >
               Browse videos
             </Link>
           </div>
         ) : (
-          <div className="flex overflow-x-auto pb-4 gap-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
             {watchHistory?.slice(0, 10).map((video) => (
-              <div key={video._id} className="min-w-[240px] max-w-[240px]">
-                <VideoCard video={video} isCompact />
-              </div>
+              <VideoCard key={video._id} video={video} layout="vertical" />
             ))}
           </div>
         )}
@@ -107,7 +115,10 @@ const Library = () => {
             <ThumbUpIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Liked Videos</h2>
           </div>
-          <Link to="/liked-videos" className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors">
+          <Link
+            to="/liked-videos"
+            className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors"
+          >
             See all
           </Link>
         </div>
@@ -118,11 +129,9 @@ const Library = () => {
             <p className="mt-2 text-gray-500 dark:text-gray-400">Videos you like will appear here</p>
           </div>
         ) : (
-          <div className="flex overflow-x-auto pb-4 gap-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
             {likedVideos?.slice(0, 10).map((video) => (
-              <div key={video._id} className="min-w-[240px] max-w-[240px]">
-                <VideoCard video={video} isCompact />
-              </div>
+              <VideoCard key={video._id} video={video} layout="vertical" />
             ))}
           </div>
         )}
@@ -132,7 +141,10 @@ const Library = () => {
       <section className="mt-8">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Your Playlists</h2>
-          <Link to="/playlist/all" className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors">
+          <Link
+            to="/playlist/all"
+            className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors"
+          >
             See all
           </Link>
         </div>
@@ -161,7 +173,10 @@ const Library = () => {
       <section className="mt-8">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Subscriptions</h2>
-          <Link to="/subscriptions" className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors">
+          <Link
+            to="/subscriptions"
+            className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors"
+          >
             See all
           </Link>
         </div>
@@ -170,7 +185,10 @@ const Library = () => {
           <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg text-center">
             <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300">No subscriptions</h3>
             <p className="mt-2 text-gray-500 dark:text-gray-400">Channels you subscribe to will appear here</p>
-            <Link to="/" className="mt-4 inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+            <Link
+              to="/"
+              className="mt-4 inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            >
               Browse channels
             </Link>
           </div>
