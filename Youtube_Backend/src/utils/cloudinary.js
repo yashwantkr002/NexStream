@@ -3,9 +3,9 @@ import fs from "fs";
 
 // Configure Cloudinary once at startup
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME||'dzrezalpw',
-  api_key: process.env.CLOUDINARY_API_KEY||'635898877229585',
-  api_secret: process.env.CLOUDINARY_API_SECRET||'Kp5dOuMTG-ktPxi6w3-tkTzSDYw',
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
 // Optionally validate env vars
