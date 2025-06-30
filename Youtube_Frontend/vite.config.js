@@ -17,6 +17,5 @@ export default defineConfig({
       registerType: 'autoUpdate',
     }),
     tailwindcss(),
-    require('tailwind-scrollbar-hide'),
   ],
 })
