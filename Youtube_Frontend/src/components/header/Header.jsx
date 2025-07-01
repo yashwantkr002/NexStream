@@ -21,8 +21,10 @@ const Header = () => {
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showOnlySearch, setShowOnlySearch] = useState(false); // 👈 Controls mobile search view
-
-
+  
+  const handleMenuClick = () => {
+    dispatch(toggleSidebar());
+  }
 
   const handleSearchInputChange = (e) => {
     setLocalSearchQuery(e.target.value);
@@ -84,6 +86,7 @@ const Header = () => {
           <div className="flex items-center gap-2">
             <button
               className="p-2 rounded-full hover:bg-gray-100"
+              onClick={handleMenuClick}
               aria-label="Toggle sidebar"
             >
               <MenuIcon />
