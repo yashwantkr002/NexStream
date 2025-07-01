@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-
+import {
+  toggleSidebar,
+  setSearchQuery,
+  setIsSearching,
+} from '../../store/slices/uiSlice';
 import { logout } from '../../store/slices/authSlice';
 import { searchVideos } from '../../store/slices/videoSlice';
 
@@ -21,10 +25,8 @@ const Header = () => {
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showOnlySearch, setShowOnlySearch] = useState(false); // 👈 Controls mobile search view
-  
-  const handleMenuClick = () => {
-    dispatch(toggleSidebar());
-  }
+
+  const handleMenuClick = () => dispatch(toggleSidebar());
 
   const handleSearchInputChange = (e) => {
     setLocalSearchQuery(e.target.value);

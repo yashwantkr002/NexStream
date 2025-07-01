@@ -13,8 +13,9 @@ const uiSlice = createSlice({
     mobileMenuOpen: false,
   },
   reducers: {
-    toggleSidebar: (state) => {
+    toggleSidebar: (state,action) => {      
       state.sidebarOpen = !state.sidebarOpen;
+
     },
     toggleDarkMode: (state) => {
       state.darkMode = !state.darkMode;
