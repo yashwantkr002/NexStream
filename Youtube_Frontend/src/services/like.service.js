@@ -47,7 +47,7 @@ const LikeService = {
 
   toggleDislike: async (videoId) => {
     try {
-      const response = await api.post(`/videos/${videoId}/dislike`);
+      const response = await api.post(`/likes/dislike/${videoId}`);
       return response.data;
     } catch (error) {
       throw error.response?.data || error.message || 'An unexpected error occurred';

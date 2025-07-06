@@ -101,7 +101,6 @@ const Watch = () => {
       }
     }
   };
-
   if (isLoading && !currentVideo) {
     return (
       <div className="container-custom flex justify-center items-center py-20">
@@ -171,7 +170,7 @@ const Watch = () => {
               <div className="flex items-center space-x-4 mt-2 sm:mt-0">
                 <button
                   onClick={handleLike}
-                  className={`flex items-center space-x-1 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400`}
+                  className={`flex items-center space-x-1 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 ${currentVideo.isLiked ? 'text-blue-600 dark:text-blue-400' : ''}`}
                 >
                   <ThumbUpIcon
                     className="w-5 h-5"
@@ -181,9 +180,9 @@ const Watch = () => {
                 </button>
                 <button
                   onClick={handleDislike}
-                  className="flex items-center space-x-1 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400"
+                  className={`flex items-center space-x-1 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 ${currentVideo.isDisliked ? 'text-blue-600 dark:text-blue-400' : ''}`}
                 >
-                  <ThumbDownIcon className="w-5 h-5" />
+                  <ThumbDownIcon className="w-5 h-5" filled={currentVideo.isDisliked} />
                   <span>Dislike</span>
                 </button>
                 <button

@@ -5,7 +5,7 @@ import { isAuthenticated } from "../middlewares/auth.middleware.js";
 const router = Router();
 
 router.post("/like/:videoId", isAuthenticated, likeVideo);
-router.post("/unlike/:videoId", isAuthenticated, unlikeVideo);
+router.post("/dislike/:videoId", isAuthenticated, unlikeVideo);
 router.get("/likes/:videoId", getVideoLikes);
 
 export { router as likeRouter };

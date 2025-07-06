@@ -106,7 +106,6 @@ export const toggleLikeVideo = createAsyncThunk(
   async (videoId, { dispatch, rejectWithValue }) => {
     try {
       const response = await LikeService.toggleLike(videoId);
-      dispatch(videoSlice.actions.setLikeStatus(response.data.video.likes));
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
@@ -119,7 +118,6 @@ export const toggleDislikeVideo = createAsyncThunk(
   async (videoId, { dispatch, rejectWithValue }) => {
     try {
       const response = await LikeService.toggleDislike(videoId);
-      dispatch(videoSlice.actions.setDislikeStatus(response.data));
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
@@ -368,11 +366,23 @@ const videoSlice = createSlice({
       .addCase(toggleLikeVideo.fulfilled, (state, action) => {
         state.isLoading = false;
         if (state.currentVideo) {
+          state.currentVideo.likes = action.payload.video.likes;
           state.currentVideo.isLiked = !state.currentVideo.isLiked;
-          state.currentVideo.likes = action.payload.likes;
         }
       })
       .addCase(toggleLikeVideo.rejected, failure)
+
+      .addCase(toggleDislikeVideo.pending, loading)
+      .addCase(toggleDislikeVideo.fulfilled, (state, action) => {
+        state.isLoading = false;
+        if (state.currentVideo) {
+          state.currentVideo.dislikes = action.payload.video.dislikes;
+          state.currentVideo.isDisliked = !state.currentVideo.isDisliked;
+          state.currentVideo.isLiked = false; // Reset like status on dislike
+          state.currentVideo.likes = action.payload.video.likes;
+        }
+      })
+      .addCase(toggleDislikeVideo.rejected, failure)
 
       .addCase(fetchSavedVideos.pending, loading)
       .addCase(fetchSavedVideos.fulfilled, (state, action) => {
