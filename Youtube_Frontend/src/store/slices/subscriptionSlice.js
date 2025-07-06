@@ -65,7 +65,7 @@ export const fetchSubscribedVideos = createAsyncThunk(
     try {
       const finalParams = { page: 1, limit: 10, ...params };
       const response = await SubscriptionService.getSubscribedVideos(finalParams);
-      return response;
+      return response.message;
     } catch (error) {
       return rejectWithValue(
         error?.response?.data?.message || error.message || 'Failed to fetch videos from subscribed channels'
