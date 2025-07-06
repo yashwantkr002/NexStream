@@ -121,27 +121,28 @@ export const getSubscribedVideos = asyncHandler(async (req, res) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
 
-  const subscriptions = await Subscription.find({ subscriber: userId });
-
-  const subscribedChannelIds = subscriptions.map(sub => sub.subscribedTo);
+  // Fetch subscriptions and populate channel info
+  const subscriptions = await Subscription.find({ subscriber: userId }).populate("subscribedTo", "username avatar");
+  const subscribedChannelIds = subscriptions.map(sub => sub.subscribedTo._id);
+  const subscribedChannels = subscriptions.map(sub => sub.subscribedTo);
 
   const totalVideos = await Video.countDocuments({
-    owner: { $in: subscribedChannelIds },
+    user: { $in: subscribedChannelIds },
   });
-
-  const videos = await Video.find({ owner: { $in: subscribedChannelIds } })
+  const videos = await Video.find({ user: { $in: subscribedChannelIds } })
     .sort({ createdAt: -1 })
     .skip((page - 1) * limit)
     .limit(limit)
-    .populate("owner", "username avatar");
+    .populate("user", "username avatar");
 
   return res.status(200).json(
     new ApiResponse(200, {
       videos,
+      subscribedChannels,
       page,
       limit,
       totalPages: Math.ceil(totalVideos / limit),
       totalVideos,
-    }, "Subscribed videos fetched")
+    }, "Subscribed videos and channels fetched")
   );
 });

@@ -168,6 +168,7 @@ const subscriptionSlice = createSlice({
       .addCase(fetchSubscribedVideos.fulfilled, (state, action) => {
         state.isLoading = false;
         state.subscribedVideos = action.payload.videos;
+        state.subscribedChannels = action.payload.subscribedChannels || state.subscribedChannels;
         state.pagination = {
           page: action.payload.page,
           limit: action.payload.limit,
