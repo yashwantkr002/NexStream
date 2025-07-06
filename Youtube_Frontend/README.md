@@ -26,6 +26,18 @@ A full-stack YouTube-like video platform built with React (Vite), Redux Toolkit,
 
 ---
 
+## Screenshots
+<!-- Add your screenshots to the `screenshots/` folder and update the paths below -->
+![Home Page](screenshots/home.png)
+![Video Player](screenshots/player.png)
+
+---
+
+## API Documentation
+See [API_DOCS.md](API_DOCS.md) for a list of available endpoints and request/response formats.
+
+---
+
 ## Getting Started
 
 ### Prerequisites
@@ -88,6 +100,14 @@ The frontend will be available at `http://localhost:5173` (or your Vite port).
 
 ---
 
+## Testing
+If you have tests, run them with:
+```bash
+npm test
+```
+
+---
+
 ## Deployment
 - Set all environment variables in your production environment.
 - Use a process manager (e.g., PM2) for the backend.
@@ -117,8 +137,19 @@ Youtube_Frontend/
 
 ---
 
+## Known Issues
+- Video upload may fail on slow connections.
+- CORS errors if environment variables are not set correctly.
+
+---
+
 ## Contributing
 Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
+
+---
+
+## Contact
+For support, open an issue or email [your-email@example.com](mailto:your-email@example.com).
 
 ---
 
