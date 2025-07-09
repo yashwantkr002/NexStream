@@ -3,6 +3,8 @@ import PropTypes from 'prop-types';
 import formatViews from '../../utils/formatViews';
 import { formatDuration } from '../../utils/formatDuration';
 import { formatDistanceToNow } from 'date-fns';
+import { useSelector } from 'react-redux';
+import { useVideoProgress } from './useVideoProgress';
 
 const VideoCard = ({ video }) => {
   if (!video) return null;
@@ -17,6 +19,10 @@ const VideoCard = ({ video }) => {
     user
   } = video;
 
+  const { isLoggedIn } = useSelector(state => state.auth);
+  const progressData = useVideoProgress(video._id, isLoggedIn);
+  const percentWatched = progressData && progressData.duration > 0 ? Math.min(100, (progressData.progress / progressData.duration) * 100) : 0;
+
   return (
     <div className="flex flex-col w-full mb-5">
       {/* Thumbnail */}
@@ -26,6 +32,10 @@ const VideoCard = ({ video }) => {
           alt={title}
           className="w-full h-full object-cover"
         />
+        {/* Progress Bar Overlay */}
+        {percentWatched > 0 && (
+          <div className="absolute bottom-0 left-0 h-1.5 bg-red-600" style={{ width: `${percentWatched}%` }} />
+        )}
         <span className="absolute bottom-1 right-1 bg-black bg-opacity-80 text-white text-xs px-1.5 py-0.5 rounded-sm">
           {formatDuration(duration)}
         </span>

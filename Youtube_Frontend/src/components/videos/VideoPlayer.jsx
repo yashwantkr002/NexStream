@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { addToWatchHistory } from '../../store/slices/videoSlice';
 import { formatDistanceToNow } from 'date-fns';
 import VideoService from '../../services/video.service';
+import { VideoProgressService } from '../../services/videoProgress.service';
 
 // Icons
 import { PlayIcon } from '../icons';
@@ -34,6 +35,8 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+const SAVE_INTERVAL = 5; // seconds
+
 const VideoPlayer = ({ video }) => {
   const dispatch = useDispatch();
   const { isLoggedIn } = useSelector(state => state.auth);
@@ -51,6 +54,7 @@ const VideoPlayer = ({ video }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [viewIncremented, setViewIncremented] = useState(false);
+  const [lastSavedTime, setLastSavedTime] = useState(0);
 
   // Helpers
   const formatTime = (time) => {
@@ -182,6 +186,64 @@ const VideoPlayer = ({ video }) => {
   useEffect(() => {
     setViewIncremented(false);
   }, [video?._id]);
+
+  // Fetch and seek to last progress
+  useEffect(() => {
+    let ignore = false;
+    async function fetchProgress() {
+      if (video?._id && isLoggedIn && videoRef.current) {
+        try {
+          const res = await VideoProgressService.getProgress(video._id);
+          const progress = res.data?.data?.progress;
+          if (progress && !ignore) {
+            videoRef.current.currentTime = progress;
+            setCurrentTime(progress);
+          }
+        } catch {}
+      }
+    }
+    fetchProgress();
+    return () => { ignore = true; };
+  }, [video?._id, isLoggedIn]);
+
+  // Save progress periodically
+  useEffect(() => {
+    if (!isLoggedIn || !video?._id) return;
+    const interval = setInterval(() => {
+      if (videoRef.current && Math.abs(videoRef.current.currentTime - lastSavedTime) >= SAVE_INTERVAL) {
+        VideoProgressService.saveProgress(
+          video._id,
+          Math.floor(videoRef.current.currentTime),
+          Math.floor(videoRef.current.duration || 0)
+        );
+        setLastSavedTime(videoRef.current.currentTime);
+      }
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [isLoggedIn, video?._id, lastSavedTime]);
+
+  // Save on pause or exit
+  useEffect(() => {
+    const saveOnPauseOrUnload = () => {
+      if (isLoggedIn && video?._id && videoRef.current) {
+        VideoProgressService.saveProgress(
+          video._id,
+          Math.floor(videoRef.current.currentTime),
+          Math.floor(videoRef.current.duration || 0)
+        );
+      }
+    };
+    window.addEventListener('beforeunload', saveOnPauseOrUnload);
+    if (videoRef.current) {
+      videoRef.current.addEventListener('pause', saveOnPauseOrUnload);
+    }
+    return () => {
+      window.removeEventListener('beforeunload', saveOnPauseOrUnload);
+      if (videoRef.current) {
+        videoRef.current.removeEventListener('pause', saveOnPauseOrUnload);
+      }
+    };
+  }, [isLoggedIn, video?._id]);
 
   // JSX
   return (
