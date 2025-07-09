@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { AuthService } from "../../services/index.js";
 
-
 // Check if user data exists in localStorage
 const getUserFromStorage = () => {
   try {
@@ -203,6 +202,24 @@ export const resetPassword = createAsyncThunk(
   }
 );
 
+export const saveUserSettings = createAsyncThunk(
+  "auth/saveUserSettings",
+  async (settings, { rejectWithValue }) => {
+    try {
+      // Replace with your actual API call
+      console.log("Saving settings:", settings);
+      const response = await AuthService.saveSettings(settings);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to save settings"
+      );
+    }
+  }
+);
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
@@ -289,8 +306,6 @@ const authSlice = createSlice({
         state.accessToken = null;
       })
 
-
-
       // Update user profile
       .addCase(updateUserProfile.pending, (state) => {
         state.isLoading = true;
@@ -337,20 +352,19 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
-    // Forgot password cases
-    .addCase(forgotPassword.pending, (state) => {
-      state.isLoading = true;
-      state.error = null;
-    })
-    .addCase(forgotPassword.fulfilled, (state) => {
-      state.isLoading = false;
-    })
-    .addCase(forgotPassword.rejected, (state, action) => {
-      state.isLoading = false;
-      state.error = action.payload;
-    })
+      // Forgot password cases
+      .addCase(forgotPassword.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(forgotPassword.fulfilled, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(forgotPassword.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      })
 
-    
       // Reset password
       .addCase(resetPassword.pending, (state) => {
         state.isLoading = true;
@@ -373,6 +387,20 @@ const authSlice = createSlice({
         state.isLoading = false;
       })
       .addCase(changeUserPassword.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      })
+
+      // Save user settings
+      .addCase(saveUserSettings.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(saveUserSettings.fulfilled, (state, action) => {
+        state.isLoading = false;
+        // Optionally update user/settings in state
+      })
+      .addCase(saveUserSettings.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       });

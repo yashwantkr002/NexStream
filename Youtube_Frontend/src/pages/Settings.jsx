@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { saveUserSettings } from '../store/slices/authSlice';
 
 const Settings = () => {
   const navigate = useNavigate();
@@ -46,6 +47,7 @@ const Settings = () => {
       theme: 'light'
     }
   });
+  const fileInputRef = useRef(null);
   
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -108,13 +110,25 @@ const Settings = () => {
   
   const handleSave = () => {
     // TODO: Implement actual settings save functionality
-    // dispatch(saveUserSettings(userSettings));
-    alert('Settings saved! (This is a demo)');
+    dispatch(saveUserSettings(userSettings));
   };
   
-  const handleAvatarChange = () => {
-    // This would normally open a file picker
-    alert('Avatar upload would open here');
+  // Avatar upload handler
+  const handleAvatarChange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    // Optionally: validate file type/size here
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setUserSettings(prev => ({
+        ...prev,
+        account: {
+          ...prev.account,
+          avatar: reader.result // This is a base64 preview; for production, upload to server/cloud
+        }
+      }));
+    };
+    reader.readAsDataURL(file);
   };
   
   return (
@@ -166,7 +180,7 @@ const Settings = () => {
                     >
                       <div className="absolute inset-0 bg-black bg-opacity-20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                         <button 
-                          onClick={handleAvatarChange}
+                          onClick={() => fileInputRef.current.click()}
                           className="bg-white text-gray-800 p-2 rounded-full"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -490,8 +504,11 @@ const Settings = () => {
           )}
         </div>
       </div>
+      
+      {/* Hidden file input for avatar upload */}
+      <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" ref={fileInputRef} />
     </div>
   );
 };
 
-export default Settings; 
+export default Settings;
