@@ -11,11 +11,10 @@ app.use(express.json({
 app.use(express.urlencoded({ extended: true,limit: '16kb', }));
 app.use(express.static("public"))
 
-app.use(cookieParser({
-    maxAge: 24 * 60 * 60 * 1000, // 1 day
-    httpOnly: true, // Prevents client-side JavaScript from accessing the cookie
-    // secure: process.env.NODE_ENV === 'production', // Use secure cookies in production
-}));
+app.use(cookieParser());
+
+// Enable trust proxy for Vercel
+app.set('trust proxy', 1);
 
 //routes declaration
 import { userRouter } from './routes/user.route.js';

@@ -1,17 +1,22 @@
 import dotenv from 'dotenv';
 import {dbConnect} from './db/dbConnect.js';
 import {app } from './app.js';
+
 dotenv.config({
     path:"./.env"
 });
 
-dbConnect()
-.then(() => {
-    app.listen(process.env.PORT || 3000, () => {
-        console.log(`Server is running on port http://127.0.0.1:${process.env.PORT }`);
+// Only run server locally, not on Vercel
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+    dbConnect()
+    .then(() => {
+        const PORT = process.env.PORT || 3000;
+        app.listen(PORT, () => {
+            console.log(`Server is running on http://127.0.0.1:${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error("Database connection failed:", error);
+        process.exit(1);
     });
-})
-.catch((error) => {
-    console.error("Database connection failed:", error);
-    throw error;
-});
+}
