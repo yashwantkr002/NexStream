@@ -5,9 +5,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon src/index.js",
-    "start": "node src/index.js",
-    "build": "echo 'No build needed for serverless deployment'"
+    "dev": "nodemon src/index.js"
   },
   "keywords": [
     "nodeJs",
