@@ -2,49 +2,28 @@ import mongoose from "mongoose";
 
 let isConnected = false;
 
-const dbConnect = async () => {
-  if (isConnected && mongoose.connection.readyState === 1) {
-    console.log("Using existing MongoDB connection");
-    return mongoose.connection;
-  }
+export const dbConnect = async () => {
+  if (mongoose.connection.readyState === 1) return; // already connected
+  if (mongoose.connection.readyState === 2) return; // connecting
 
-  if (!process.env.MONGODB_URI) {
-    throw new Error("MONGODB_URI environment variable is not set");
+  const { MONGODB_URI, DATABASE_NAME } = process.env;
+
+  if (!MONGODB_URI || !DATABASE_NAME) {
+    throw new Error("Missing MONGODB_URI or DATABASE_NAME env variable");
   }
 
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      // Connection pooling
+    const conn = await mongoose.connect(MONGODB_URI, {
+      dbName: DATABASE_NAME,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
       maxPoolSize: 10,
-      minPoolSize: 2,
-      
-      // Timeout configurations (in milliseconds)
-      serverSelectionTimeoutMS: 10000,  // Time to select a server
-      socketTimeoutMS: 45000,            // Socket timeout
-      connectTimeoutMS: 10000,           // Connection timeout
-      
-      // Retry logic
-      retryWrites: true,
-      retryReads: true,
-      
-      // Connection string parser
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      
-      // Buffer commands while connecting
-      bufferCommands: false,  // IMPORTANT: Disable buffering on serverless
     });
 
     isConnected = conn.connection.readyState === 1;
-
-    console.log("MongoDB connected successfully:", conn.connection.host);
-    return conn.connection;
-
+    console.log("MongoDB connected:", conn.connection.host);
   } catch (err) {
-    console.error("MongoDB connection error:", err.message);
-    isConnected = false;
-    throw err;
+    console.error("MongoDB connection failed:", err.message);
+    throw err; // NEVER exit in serverless
   }
 };
-
-export { dbConnect };
