@@ -1,33 +1,33 @@
 import dotenv from 'dotenv';
-import serverless from "serverless-http";
-import { app } from "../src/app.js";
-import { dbConnect } from "../src/db/dbConnect.js";
+import { dbConnect } from '../src/db/dbConnect.js';
+import { app } from '../src/app.js';
 
+// Load environment variables
 dotenv.config({ path: './.env' });
 
-let initialized = false;
+// Initialize database connection on cold start
+let dbConnected = false;
 
-async function init() {
-    if (!initialized) {
+async function initializeDb() {
+    if (!dbConnected) {
         try {
             await dbConnect();
-            initialized = true;
-            console.log("Database connected successfully");
+            dbConnected = true;
+            console.log('✓ Database connected for Vercel');
         } catch (error) {
-            console.error("Database connection error:", error);
+            console.error('✗ Database connection failed:', error);
             throw error;
         }
     }
 }
 
-const expressHandler = serverless(app);
-
+// Vercel serverless handler
 export default async (req, res) => {
-    try {
-        await init();
-        return expressHandler(req, res);
-    } catch (error) {
-        console.error("Handler error:", error);
-        res.status(500).json({ error: "Internal Server Error" });
+    // Initialize database on first request
+    if (!dbConnected) {
+        await initializeDb();
     }
+
+    // Handle the request with Express app
+    return app(req, res);
 };
