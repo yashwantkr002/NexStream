@@ -23,10 +23,6 @@ const dbConnect = async () => {
       socketTimeoutMS: 45000,            // Socket timeout
       connectTimeoutMS: 10000,           // Connection timeout
       
-      // Keep-alive settings
-      keepAlive: true,
-      keepAliveInitialDelayMS: 0,
-      
       // Retry logic
       retryWrites: true,
       retryReads: true,
