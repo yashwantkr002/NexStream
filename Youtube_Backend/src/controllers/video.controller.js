@@ -59,11 +59,14 @@ export const getVideo = asyncHandler(async (req, res) => {
 });
 
 export const getAllVideos = asyncHandler(async (req, res) => {
-    
+    const videos = await Video.find().populate('user', 'username avatar').sort({ createdAt: -1 }) ;
+    if (!videos || videos.length === 0) {
+        return res.status(404).json({ success: false, message: "No videos found", data: null });
+    }
     return res.status(200).json({
         success: true,
         message: "Videos retrieved successfully",
-        data:"hello"
+        data: { videos }
     });
 });
 
