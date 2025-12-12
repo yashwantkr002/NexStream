@@ -9,6 +9,7 @@ async function init() {
         await dbConnect();
         initialized = true;
     }
+    
 }
 
 export default async function handler(req, res) {
