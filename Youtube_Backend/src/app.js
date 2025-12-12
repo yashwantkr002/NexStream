@@ -64,6 +64,11 @@ app.get('/api/health', (req, res) => {
     });
 });
 
+// add home route
+app.get('/', (req, res) => {
+    res.status(200).send('Welcome to the Video Platform API');
+});
+
 // API Routes
 app.use('/api/v1/users', userRouter);
 app.use('/api/v1/videos', videoRouter);
