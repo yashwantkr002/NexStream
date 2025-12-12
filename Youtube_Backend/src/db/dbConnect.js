@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 let isConnected = false;
 
-export const dbConnect = async () => {
+const dbConnect = async () => {
   if (isConnected || mongoose.connection.readyState === 1) {
     return;
   }
@@ -28,3 +28,5 @@ export const dbConnect = async () => {
     throw err;
   }
 };
+
+export { dbConnect };
