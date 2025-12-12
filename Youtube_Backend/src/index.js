@@ -20,7 +20,7 @@ async function startServer() {
         }
     } catch (error) {
         console.error("DB connection failed:", error);
-        process.exit(1);
+        throw error;
     }
 }
 
