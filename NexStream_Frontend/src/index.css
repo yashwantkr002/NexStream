@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+:root {
+  /* ⚡ रिब्रांडेड साइबरपंक इंडिगो कोर वेरिएबल्स (यूट्यूब का लाल रंग साफ़ किया) */
+  --primary-color: #4f46e5;      /* Indigo 600 */
+  --primary-hover: #4338ca;      /* Indigo 700 */
+  --background-light: #f9fafb;   /* Gray 50 */
+  --background-dark: #030712;    /* Gray 950 - Pure Dark Theatre */
+  --text-light: #4b5563;         /* Gray 600 */
+  --text-dark: #111827;          /* Gray 900 */
+}
+
+/* Global Runtime Environment Styles */
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--background-light);
+  color: var(--text-dark);
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* डार्क मोड सपोर्ट को हमारे सिलेक्टर्स के साथ सिंक किया */
+.dark body {
+  background-color: var(--background-dark);
+  color: #f9fafb;
+}
+
+/* Custom Utilities Isolation */
+.container-custom {
+  max-width: 1800px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 768px) {
+  .container-custom {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+/* Ingestion Animation Matrix */
+.animate-fadeIn {
+  animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-scaleIn {
+  animation: scaleIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.97) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Custom Glassmorphism Scrollbar Infrastructure */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #e5e7eb;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #1f2937;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #c7d2fe;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #312e81;
+}
+
+/* Hide horizontal bars for clean navigation categories list */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
