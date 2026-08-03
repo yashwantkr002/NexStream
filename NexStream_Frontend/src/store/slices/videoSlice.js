@@ -213,6 +213,14 @@ export const fetchgetVideoslikes = createAsyncThunk(
   },
 );
 
+const normalizeErrorMessage = (error) => {
+  if (typeof error === "string") return error;
+  if (error?.message) return error.message;
+  if (error?.response?.data?.message) return error.response.data.message;
+  if (error?.data?.message) return error.data.message;
+  return "Something went wrong while loading the video feed.";
+};
+
 const initialState = {
   videos: [],
   currentVideo: null,
@@ -252,7 +260,7 @@ const videoSlice = createSlice({
     };
     const failure = (state, action) => {
       state.isLoading = false;
-      state.error = action.payload;
+      state.error = normalizeErrorMessage(action.payload);
     };
 
     builder

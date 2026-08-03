@@ -11,6 +11,10 @@ const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
 
+  const errorMessage = typeof error === 'string'
+    ? error
+    : error?.message || 'NexStream Engine Cluster Error: Failed to resolve video feed';
+
   // एंटरप्राइज कैटेगरी लिस्टिंग मैट्रिक्स
   const categories = [
     { id: 'all', name: '⚡ All Feeds' },
@@ -77,7 +81,7 @@ const Home = () => {
         </div>
       ) : error ? (
         <div className="bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400 p-4 rounded-xl border border-red-100 dark:border-red-900 max-w-2xl mx-auto text-center my-10">
-          <p className="font-semibold">{error || 'NexStream Engine Cluster Error: Failed to resolve video feed'}</p>
+          <p className="font-semibold">{errorMessage}</p>
         </div>
       ) : videos.length === 0 ? (
         <div className="text-center py-32 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl max-w-2xl mx-auto p-8 shadow-sm">

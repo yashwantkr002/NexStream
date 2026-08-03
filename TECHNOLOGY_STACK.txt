@@ -1,0 +1,55 @@
+NexStream - Technology Stack and Features
+=======================================
+
+Project Overview
+----------------
+NexStream is a video streaming platform inspired by YouTube, built with a modern frontend and a scalable backend.
+
+Frontend Technologies
+---------------------
+- React.js
+- Vite
+- Tailwind CSS
+- Redux Toolkit
+- React Router DOM
+- Axios
+- React Hook Form
+- React Icons
+
+Backend Technologies
+--------------------
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- Multer
+- Cloudinary
+- Cookie Parser
+- CORS
+- Helmet
+- Express Rate Limit
+- Nodemailer
+
+Additional Tools / Services
+--------------------------
+- Redis / iovalkey for caching
+- FFmpeg for video processing
+- Environment variables with dotenv
+- PWA support
+
+Main Features
+-------------
+- User registration and login
+- Video upload and management
+- Video playback
+- Likes and comments
+- Playlists
+- Subscriptions
+- Watch history
+- Search and browsing
+- Profile and channel management
+
+Suggested Display Text
+----------------------
+This project uses React, Vite, Tailwind CSS, Node.js, Express, MongoDB, Cloudinary, JWT, and Redux for building a modern video streaming application with user authentication, video management, and social features.
