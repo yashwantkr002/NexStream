@@ -30,8 +30,7 @@ const allowedOrigins = [
 
 // CORS Configuration - Production Ready
 app.use(cors({
-    origin: process.env.NODE_ENV === 'production' ? allowedOrigins : '*',
-    // origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'https://szq8xch8-5173.inc1.devtunnels.ms'],
+    origin: process.env.NODE_ENV === 'production' ? allowedOrigins :'*',
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
