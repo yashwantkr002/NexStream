@@ -3,11 +3,11 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchPlaylistById } from '../store/slices/playlistSlice';
 import LoadingSpinner from '../components/common/LoadingSpinner';
-import { formatViews } from '../../utils/formatViews';
-import { formatDuration } from '../../utils/formatDuration';
+import { formatViews } from '../utils/formatViews'
+import { formatDuration } from '../utils/formatDuration';
 import { formatDistanceToNow } from 'date-fns';
 import { PlayIcon, TrashIcon, ShareIcon } from '../components/icons';
-import { ROUTES } from '../../constants/routes';
+import { ROUTES } from '../constants/routes';
 
 const Playlist = () => {
   const { playlistId } = useParams();
