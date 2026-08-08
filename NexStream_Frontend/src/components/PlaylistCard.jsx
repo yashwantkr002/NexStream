@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
-import { ROUTES, APP_CONFIG } from '../../constants/routes';
+import { ROUTES, APP_CONFIG } from '../constants/routes';
 
 const PlaylistCard = ({ playlist }) => {
   if (!playlist) return null;

@@ -17,4 +17,7 @@ export default defineConfig({
     }),
     tailwindcss(),
   ],
+  alias: {
+    '@': path.resolve(__dirname, './src'),
+  },
 })
