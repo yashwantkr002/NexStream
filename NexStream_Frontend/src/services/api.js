@@ -2,7 +2,7 @@
 import axios from 'axios';
 
 // 2026 Vite Standard Environment Variables
-const BASE_URL = "https://nex-stream-liard.vercel.app/api/v1";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const api = axios.create({
   baseURL: BASE_URL,
