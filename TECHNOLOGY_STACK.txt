@@ -16,6 +16,7 @@ Frontend Technologies
 - React Hook Form
 - React Icons
 
+
 Backend Technologies
 --------------------
 - Node.js
