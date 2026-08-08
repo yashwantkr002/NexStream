@@ -3,6 +3,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
+import { corsMiddleware } from './middlewares/cors.middleware.js';
 
 const app = express();
 
@@ -24,17 +25,43 @@ const apiLimiter = rateLimit({
         statusCode: 429
     }
 });
-const allowedOrigins = [
-    process.env.CORS_ORIGIN?.trim() ,
-].filter(Boolean);
 
-// CORS Configuration - Production Ready
-app.use(cors({
-    origin: process.env.NODE_ENV === 'production' ? allowedOrigins :'*',
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
-}));
+// const allowedOrigins = (process.env.CORS_ORIGIN || '')
+//     .split(',')
+//     .map(origin => origin.trim())
+//     .filter(Boolean);
+
+// console.log("⚡ Effective CORS Allowed Origins:", allowedOrigins);
+
+// // Explicit development origins that Vite commonly uses.
+// const defaultDevOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000', 'http://127.0.0.1:3000'];
+// const effectiveAllowedOrigins = [...new Set([...allowedOrigins, ...defaultDevOrigins])];
+
+// // CORS Configuration - Production Ready
+// app.use(cors({
+//     origin: (origin, callback) => {
+//         // curl / non-browser tools may not send Origin; allow them through
+//         if (!origin) {
+//             callback(null, true);
+//             return;
+//         }
+
+//         // In development keep it permissive enough for Vite + localhost modes.
+//         if (process.env.NODE_ENV !== 'production') {
+//             callback(null, true);
+//             return;
+//         }
+
+//         if (effectiveAllowedOrigins.includes(origin)) {
+//             callback(null, true);
+//         } else {
+//             callback(new Error(`CORS origin not allowed: ${origin}`));
+//         }
+//     },
+//     credentials: true,
+//     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+//     allowedHeaders: ['Content-Type', 'Authorization']
+// }));
 
 // Body Parser Middleware
 app.use(express.json({
@@ -44,6 +71,7 @@ app.use(express.urlencoded({
     extended: true,
     limit: '16kb'
 }));
+app.use(corsMiddleware);
 
 // Static files
 app.use(express.static("public"));

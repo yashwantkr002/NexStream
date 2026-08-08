@@ -2,7 +2,7 @@
 import axios from 'axios';
 
 // 2026 Vite Standard Environment Variables
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
+const BASE_URL = "https://nex-stream-liard.vercel.app/api/v1";
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -28,9 +28,6 @@ api.interceptors.request.use(
 // Response interceptor: Silent Background Refresh Token Mechanism
 api.interceptors.response.use(
   (response) => {
-    // कंट्रोलर्स का काम आसान करने के लिए सीधे बैकएंड का 'data' रिस्पॉन्स भेजें
-    // ध्यान दें: रिफ्रेश टोकन रिक्वेस्ट दोबारा फायर होने पर यह इंटरसेप्टर 'response.data' ही लौटाएगा,
-    // इसलिए री-ट्राई ब्लॉक (नीचे) में इसका ध्यान रखा गया है।
     return response?.data;
   },
   async (error) => {

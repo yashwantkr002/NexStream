@@ -3,7 +3,7 @@ import api from "./api.js";
 const VideoService = {
   // 1. Upload new video stream (FormData handles boundaries natively)
   uploadVideo: async (videoFormData) => {
-    return await api.post("/videos/upload", videoVideo);
+    return await api.post("/videos/upload", videoFormData);
   },
 
   // 2. Fetch all public videos feed catalog (Supports page, limit)
