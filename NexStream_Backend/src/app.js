@@ -27,7 +27,7 @@ const apiLimiter = rateLimit({
 });
 
 
-const allowedOrigins = process.env.CORS_ORIGIN 
+const allowedOrigins = process.env.CORS_ORIGINS
 
 const corsOptions = {
     origin: function (origin, callback) {
