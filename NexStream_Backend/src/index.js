@@ -12,6 +12,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 // Vercel sets VERCEL to "1".
 // Local .env may contain VERCEL=false.
+
 const isVercel =
   process.env.VERCEL === "1" ||
   process.env.VERCEL === "true";
