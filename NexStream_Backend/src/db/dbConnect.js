@@ -1,30 +1,50 @@
+
 import mongoose from "mongoose";
 
-let isConnected = false;
+let connectionPromise = null;
 
 export const dbConnect = async () => {
-  if (mongoose.connection.readyState === 1) return; // already connected
-  if (mongoose.connection.readyState === 2) return; // connecting
+  // Return immediately when MongoDB is already connected.
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
+  }
+
+  // Concurrent requests share the same initial connection attempt.
+  if (connectionPromise) {
+    return connectionPromise;
+  }
 
   const { MONGODB_URI, DATABASE_NAME } = process.env;
 
   if (!MONGODB_URI || !DATABASE_NAME) {
-    throw new Error("Missing MONGODB_URI or DATABASE_NAME env variable");
+    throw new Error(
+      "Missing MONGODB_URI or DATABASE_NAME environment variable"
+    );
   }
 
-  try {
-    const conn = await mongoose.connect(MONGODB_URI, {
+  connectionPromise = mongoose
+    .connect(MONGODB_URI, {
       dbName: DATABASE_NAME,
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
       maxPoolSize: 10,
       minPoolSize: 2,
+    })
+    .then(() => {
+      console.log("MongoDB connected:", mongoose.connection.host);
+      return mongoose;
+    })
+    .catch((error) => {
+      // Allow a new attempt if the initial connection fails.
+      connectionPromise = null;
+
+      console.error(
+        "MongoDB connection failed:",
+        error?.name || "UnknownError"
+      );
+
+      throw error;
     });
 
-    isConnected = conn.connection.readyState === 1;
-    console.log("MongoDB connected:", conn.connection.host);
-  } catch (err) {
-    console.error("MongoDB connection failed:", err.message);
-    throw err; 
-  }
+  return connectionPromise;
 };
