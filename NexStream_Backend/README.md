@@ -43,39 +43,60 @@ A comprehensive YouTube-like backend API built with Node.js, Express, and MongoD
 - **Development**: Nodemon, Prettier
 - **Other**: CORS, Cookie-Parser, Body-Parser, Dotenv
 
+
 ## Installation
 
 ### Prerequisites
 
-- Node.js (v14 or higher)
-- MongoDB running locally or MongoDB Atlas connection string
-- Cloudinary account (for video/image uploads)
-- Email service credentials (for Nodemailer)
+- Node.js and npm
+- MongoDB Atlas account or MongoDB connection string
+- Cloudinary account for media uploads
+- Gmail App Password for email functionality (optional during initial setup)
+- Valkey/Redis (optional; local cache fallback is available)
 
-### Steps
+### Setup
 
-1. **Clone the repository**
+1. Clone the repository:
+
    ```bash
-   git clone https://github.com/yashwantkr002/Youtube.git
-   cd Youtube_Backend
+   git clone https://github.com/yashwantkr002/NexStream.git
    ```
 
-2. **Install dependencies**
+2. Navigate to the backend directory:
+
+   ```bash
+   cd NexStream/NexStream_Backend
+   ```
+
+3. Install dependencies:
+
    ```bash
    npm install
    ```
 
-3. **Create environment variables file**
-   ```bash
-   Create a .env file in the root directory with the required variables (see Environment Variables section)
+4. Create your environment file.
+
+   PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env
    ```
 
-4. **Start the server**
+   Linux/macOS:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+5. Open `.env` and replace the placeholder values with your actual configuration. Never commit this file to GitHub.
+
+6. Start the development server:
+
    ```bash
    npm run dev
    ```
 
-The server will run on `http://127.0.0.1:8000` (or your configured PORT)
+The backend runs at `http://127.0.0.1:8000` by default, or on the port configured in your `.env` file.
 
 
 ## Environment Variables
@@ -221,15 +242,44 @@ public/
 - `POST /api/v1/video-progress` - Update video watch progress
 - `GET /api/v1/video-progress/:videoId` - Get video progress
 
+
 ## Getting Started
 
-### 1. Start the server
+### 1. Start the backend
+
+Run this command from the `NexStream_Backend` directory:
+
 ```bash
 npm run dev
 ```
 
-### 2. Test API endpoints
-Use Postman, Insomnia, or curl to test endpoints:
+### 2. Verify server health
+
+Open a second terminal and run:
+
+```powershell
+curl.exe http://localhost:8000/api/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "ok",
+  "platform": "NexStream",
+  "environment": "development"
+}
+```
+
+The timestamp and uptime fields will vary.
+
+### 3. Test API endpoints
+
+Use Postman or another API client to test authentication, video uploads, comments, likes, subscriptions, playlists, and other endpoints.
+
+Note: User registration requires multipart form data with the required fields and an avatar file. A JSON-only registration request is insufficient.
+
+
 
 ```bash
 # Example: Create a user
