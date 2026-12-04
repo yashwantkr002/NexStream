@@ -1,32 +1,58 @@
 
 import dotenv from "dotenv";
 
-// Load environment variables before importing the Express app.
 dotenv.config({ path: "./.env" });
 
-import { dbConnect } from "../src/db/dbConnect.js";
+import { dbConnect } from "./db/dbConnect.js";
 
-// Import app after environment initialization.
-// cloudinary.js reads its configuration during module initialization.
-const { app } = await import("../src/app.js");
+// Load app only after environment initialization
+const { app } = await import("./app.js");
 
-export default async function handler(req, res) {
+const PORT = Number(process.env.PORT) || 3000;
+
+// Vercel sets VERCEL to "1".
+// Local .env may contain VERCEL=false.
+
+const isVercel =
+  process.env.VERCEL === "1" ||
+  process.env.VERCEL === "true";
+
+async function startServer() {
   try {
-    // Reuses the shared database connection.
+    // Establish database connection before accepting requests
     await dbConnect();
-  } catch (error) {
-    console.error(
-      "NexStream database initialization failed:",
-      error?.name || "UnknownError"
+
+    // Vercel manages its own HTTP server
+    if (isVercel) {
+      console.log("NexStream running in Vercel environment.");
+      return;
+    }
+
+    const server = app.listen(PORT);
+
+    // Wait until the HTTP server is actually listening
+    await new Promise((resolve, reject) => {
+      server.once("listening", resolve);
+      server.once("error", reject);
+    });
+
+    // Handle errors occurring after successful startup
+    server.on("error", (error) => {
+      console.error("NexStream HTTP Server Error:", error);
+      server.close(() => {
+        process.exitCode = 1;
+      });
+    });
+
+    console.log(
+      `NexStream Core Engine running at http://127.0.0.1:${PORT}`
     );
 
-    return res.status(503).json({
-      success: false,
-      platform: "NexStream",
-      message: "Service temporarily unavailable",
-      statusCode: 503,
-    });
+    return server;
+  } catch (error) {
+    console.error("NexStream Boot Control Failure:", error);
+    process.exitCode = 1;
   }
-
-  return app(req, res);
 }
+
+startServer();
