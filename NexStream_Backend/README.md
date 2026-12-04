@@ -130,6 +130,7 @@ Use `.env.example` as the configuration reference.
 | REFRESH_TOKEN_EXPIRY | Refresh token lifetime; defaults to `10d` |
 | VALKEY_URL | Valkey/Redis connection URL |
 | VERCEL | Vercel environment indicator; set automatically by Vercel |
+| FRONTEND_URL | Frontend origin used to generate password-reset links; defaults to `http://localhost:5173` |
 
 ### Important Configuration Notes
 

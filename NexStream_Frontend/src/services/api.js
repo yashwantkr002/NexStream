@@ -1,110 +1,130 @@
-// src/services/api.js
-import axios from 'axios';
 
-// 2026 Vite Standard Environment Variables
+import axios from "axios";
+
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const api = axios.create({
   baseURL: BASE_URL,
-  withCredentials: true, // कुकीज़ और सेशन्स को बैकएंड के साथ सिंक रखने के लिए अनिवार्य
+  withCredentials: true,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
-// Request interceptor: Attach access token natively
+// Prevent simultaneous requests from rotating the same refresh token.
+let refreshPromise = null;
+
 api.interceptors.request.use(
   (config) => {
-    // लोकलस्टोरेज से स्ट्रिंग को क्लीन करके टोकन उठाएं
-    const token = localStorage.getItem('accessToken')?.replace(/^"|"$/g, '');
+    const token = localStorage.getItem("accessToken");
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: Silent Background Refresh Token Mechanism
 api.interceptors.response.use(
-  (response) => {
-    return response?.data;
-  },
+  (response) => response?.data,
   async (error) => {
     const originalRequest = error.config;
 
-    // यदि बैकएंड 401 फेंकता है और यह रिक्वेस्ट दोबारा नहीं भेजी गई है
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      
-      // ⚡ गार्ड क्लॉज़: जांचें कि क्या यह रिक्वेस्ट Auth-related (Login/Register/Refresh) राउट्स से है
-      const isAuthRoute = 
-        originalRequest.url?.includes("/users/login") ||
-        originalRequest.url?.includes("/users/register") ||
-        originalRequest.url?.includes("/users/refresh-token") ||
-        originalRequest.url?.includes("/users/forgot-password") ||
-        originalRequest.url?.includes("/users/reset-password");
-
-      // अगर यह Auth Route है, तो रिफ्रेश टोकन प्रोसेस मत चलाओ, सीधे बैकएंड एरर को रिजेक्ट करो
-      if (isAuthRoute) {
-        const authError = error.response?.data?.message || error.message || "Authentication Failed";
-        return Promise.reject({
-          message: authError,
-          statusCode: error.response?.status || 500,
-          data: error.response?.data || null,
-        });
-      }
-
-      originalRequest._retry = true;
-      const refreshToken = localStorage.getItem('refreshToken')?.replace(/^"|"$/g, '');
-
-      if (!refreshToken) {
-        redirectToLogin();
-        return Promise.reject("NexStream Session Exception: No Refresh Node Found");
-      }
-
-      try {
-        // टोकन रिन्यू करने के लिए सीधे बेस axios का उपयोग करें (ताकि यह इंटरसेप्टर लूप में न फंसे)
-        const response = await axios.post(`${BASE_URL}/users/refresh-token`, { refreshToken }, { withCredentials: true });
-        
-        // बैकएंड का ApiResponse पार्सिंग लॉजिक: response.data.data
-        const newAccessToken = response?.data?.data?.accessToken;
-
-        if (!newAccessToken) {
-          throw new Error('Refresh Token Lifecycle Expired');
-        }
-
-        localStorage.setItem('accessToken', newAccessToken);
-        
-        // ओरिजिनल रिक्वेस्ट के हेडर को नए टोकन से अपडेट करें और दोबारा फायर करें
-        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-        
-        // चूंकि मूल इंटरसेप्टर (response => response.data) रिटर्न कर चुका है, 
-        // इसलिए री-ट्राई वाली रिक्वेस्ट का आउटपुट सीधे वापस भेजने के लिए 'api(originalRequest)' रिटर्न करें।
-        return api(originalRequest);
-
-      } catch (refreshError) {
-        console.error("💥 NexStream Security Alert: Token Refresh Core Engine Crashed.");
-        redirectToLogin();
-        return Promise.reject(refreshError?.response?.data?.message || "Session Expired");
-      }
+    if (!originalRequest) {
+      return Promise.reject({
+        message: error.message || "Network request failed",
+        statusCode: error.response?.status || 500,
+        data: error.response?.data || null,
+      });
     }
 
-    const apiError = {
-      message: error.response?.data?.message || error.message || "NexStream System Error: Network Interruption",
-      statusCode: error.response?.status || 500,
-      data: error.response?.data || null,
-    };
-    return Promise.reject(apiError);
+    const authRoutes = [
+      "/users/login",
+      "/users/register",
+      "/users/refresh-token",
+      "/users/forgot-password",
+      "/users/reset-password",
+      "/users/logout",
+    ];
+
+    const isAuthRoute = authRoutes.some((route) =>
+      originalRequest.url?.includes(route)
+    );
+
+    if (error.response?.status !== 401 ||
+        originalRequest._retry ||
+        isAuthRoute) {
+      return Promise.reject({
+        message:
+          error.response?.data?.message ||
+          error.message ||
+          "NexStream request failed",
+        statusCode: error.response?.status || 500,
+        data: error.response?.data || null,
+      });
+    }
+
+    originalRequest._retry = true;
+
+    try {
+      if (!refreshPromise) {
+        refreshPromise = axios
+          .post(
+            `${BASE_URL}/users/refresh-token`,
+            {},
+            { withCredentials: true }
+          )
+          .then((response) => response?.data?.data?.accessToken)
+          .finally(() => {
+            refreshPromise = null;
+          });
+      }
+
+      const newAccessToken = await refreshPromise;
+
+      if (!newAccessToken) {
+        throw new Error("Refresh response did not contain an access token");
+      }
+
+      localStorage.setItem("accessToken", newAccessToken);
+
+      if (typeof originalRequest.headers?.set === "function") {
+        originalRequest.headers.set(
+          "Authorization",
+          `Bearer ${newAccessToken}`
+        );
+      } else {
+        originalRequest.headers = {
+          ...(originalRequest.headers || {}),
+          Authorization: `Bearer ${newAccessToken}`,
+        };
+      }
+
+      return api(originalRequest);
+    } catch (refreshError) {
+      redirectToLogin();
+
+      return Promise.reject({
+        message:
+          refreshError?.response?.data?.message ||
+          refreshError?.message ||
+          "Session expired. Please log in again.",
+        statusCode: refreshError?.response?.status || 401,
+        data: refreshError?.response?.data || null,
+      });
+    }
   }
 );
 
 function redirectToLogin() {
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
-  localStorage.removeItem('user');
-  
-  if (window.location.pathname !== '/login') {
-    window.location.href = '/login';
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken"); // Remove legacy storage value.
+  localStorage.removeItem("user");
+
+  if (window.location.pathname !== "/login") {
+    window.location.href = "/login";
   }
 }
 

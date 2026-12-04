@@ -1,36 +1,56 @@
+
 import { Router } from "express";
-import { 
-    register, login, getWatchHistory, addToWatchHistory, 
-    forgotPassword, logout,getCurrentUser, updateUserProfile, 
-    resetPassword, changePassword, clearWatchHistory,
+import {
+  register,
+  login,
+  refreshAccessToken,
+  getWatchHistory,
+  addToWatchHistory,
+  forgotPassword,
+  logout,
+  getCurrentUser,
+  updateUserProfile,
+  resetPassword,
+  changePassword,
+  clearWatchHistory,
 } from "../controllers/user.controller.js";
+
 import { upload } from "../middlewares/multer.middleware.js";
 import { isAuthenticated } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
-// Auth Endpoints
-router.post("/register", upload.fields([
+// Registration and authentication
+router.post(
+  "/register",
+  upload.fields([
     { name: "avatar", maxCount: 1 },
-    { name: "coverImage", maxCount: 1 }
-]), register);
+    { name: "coverImage", maxCount: 1 },
+  ]),
+  register
+);
 
-router.post("/login", upload.none(), login); // Handled parsing parameters natively safely
+router.post("/login", upload.none(), login);
+
+// Refresh token is read from the HttpOnly cookie.
+router.post("/refresh-token", refreshAccessToken);
+
 router.post("/logout", isAuthenticated, logout);
 
-// Profile Management
+// Profile management
 router.get("/current-user", isAuthenticated, getCurrentUser);
 router.patch("/update-profile", isAuthenticated, updateUserProfile);
 router.post("/change-password", isAuthenticated, changePassword);
 
-// Security Reset Actions
+// Password recovery
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 
-// History Track Nodes
-router.route("/history")
-      .get(isAuthenticated, getWatchHistory)
-      .delete(isAuthenticated, clearWatchHistory);
+// Watch history
+router
+  .route("/history")
+  .get(isAuthenticated, getWatchHistory)
+  .delete(isAuthenticated, clearWatchHistory);
 
 router.post("/history/:videoId", isAuthenticated, addToWatchHistory);
 

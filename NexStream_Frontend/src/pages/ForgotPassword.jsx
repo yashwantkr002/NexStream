@@ -17,7 +17,9 @@ const ForgotPassword = () => {
 
     try {
       await dispatch(forgotPassword({ email })).unwrap();
-      setMessage(`✅ A reset link has been sent to ${email}`);
+      setMessage(
+        "If an account exists for this email, a reset link will be sent."
+      );
     } catch (err) {
       const errorObj = {
         message: err?.message || err || "❌ Failed to send reset email.",
@@ -45,11 +47,10 @@ const ForgotPassword = () => {
           </div>
         )}
         {error && (
-          <div className={`mb-4 p-2 text-sm rounded-md text-center ${
-            error.statusCode === 404
+          <div className={`mb-4 p-2 text-sm rounded-md text-center ${error.statusCode === 404
               ? "bg-orange-100 text-orange-700"
               : "bg-red-100 text-red-600"
-          }`}>
+            }`}>
             {error.message}
           </div>
         )}

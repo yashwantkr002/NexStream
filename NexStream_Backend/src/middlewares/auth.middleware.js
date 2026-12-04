@@ -1,38 +1,66 @@
+
 import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
 import ApiError from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const isAuthenticated = asyncHandler(async (req, res, next) => {
-    const token = req.cookies?.accessToken || req.headers["authorization"]?.replace("Bearer ", "");
-    
-    if (!token) {
-        throw new ApiError(401, "Unauthorized Request: No token detected");
-    }
+  const authorization = req.get("authorization");
+  const bearerToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
 
-    try {
-        const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-        
-        // Check if the user exists in the database and remove sensitive fields like password and refreshToken
-        const user = await User.findById(decoded._id || decoded.id).select("-password -refreshToken");
-        
-        if (!user) {
-            throw new ApiError(401, "Invalid Access Token: Account session not found");
-        }
+  const token = bearerToken || req.cookies?.accessToken;
 
-        req.user = user;
-        next();
-    } catch (err) {
-        throw new ApiError(401, err?.message || "Expired or corrupted access token session");
-    }
+  if (!token) {
+    throw new ApiError(401, "Authentication required");
+  }
+
+  const secret = process.env.ACCESS_TOKEN_SECRET;
+
+  if (!secret) {
+    throw new ApiError(500, "Authentication configuration unavailable");
+  }
+
+  let decoded;
+
+  try {
+    decoded = jwt.verify(token, secret);
+  } catch {
+    throw new ApiError(401, "Invalid or expired access token");
+  }
+
+  if (
+    !decoded ||
+    typeof decoded !== "object" ||
+    !decoded._id ||
+    !Number.isInteger(decoded.tokenVersion)
+  ) {
+    throw new ApiError(401, "Invalid access token payload");
+  }
+
+  // Database failures are intentionally not converted into 401 errors.
+  const user = await User.findById(decoded._id).select(
+    "-password -refreshToken -passwordResetToken -passwordResetExpires"
+  );
+
+  if (!user) {
+    throw new ApiError(401, "Account session is no longer valid");
+  }
+
+  if (decoded.tokenVersion !== (user.tokenVersion ?? 0)) {
+    throw new ApiError(401, "Session has been revoked. Please log in again.");
+  }
+
+  req.user = user;
+
+  return next();
 });
 
-// 💡 Additional Middleware to authorize specific roles for certain routes
 export const authorizeRoles = (...roles) => {
-    return (req, res, next) => {
-        if (!req.user || !roles.includes(req.user.role)) {
-            throw new ApiError(403, `Permission Denied: Role unauthorized to access this node`);
-        }
-        next();
-    };
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      throw new ApiError(403, "Permission denied");
+    }
+
+    return next();
+  };
 };

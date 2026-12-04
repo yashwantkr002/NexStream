@@ -114,9 +114,9 @@ app.use((req, res, next) => {
   next();
 });
 
-// Rate limiting for sensitive authentication endpoints
 app.use("/api/v1/users/login", authLimiter);
 app.use("/api/v1/users/register", authLimiter);
+app.use("/api/v1/users/refresh-token", authLimiter);
 app.use("/api/v1/users/forgot-password", authLimiter);
 app.use("/api/v1/users/reset-password", authLimiter);
 
