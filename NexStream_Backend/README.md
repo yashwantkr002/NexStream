@@ -75,7 +75,7 @@ A comprehensive YouTube-like backend API built with Node.js, Express, and MongoD
    npm run dev
    ```
 
-The server will run on `http://127.0.0.1:3000` (or your configured PORT)
+The server will run on `http://127.0.0.1:8000` (or your configured PORT)
 
 
 ## Environment Variables
@@ -233,7 +233,7 @@ Use Postman, Insomnia, or curl to test endpoints:
 
 ```bash
 # Example: Create a user
-curl -X POST http://localhost:3000/api/v1/users/register \
+curl -X POST http://localhost:8000/api/v1/users/register \
   -H "Content-Type: application/json" \
   -d '{
     "email": "user@example.com",
