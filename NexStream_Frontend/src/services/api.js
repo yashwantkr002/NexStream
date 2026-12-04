@@ -46,7 +46,6 @@ api.interceptors.response.use(
       "/users/refresh-token",
       "/users/forgot-password",
       "/users/reset-password",
-      "/users/logout",
     ];
 
     const isAuthRoute = authRoutes.some((route) =>
