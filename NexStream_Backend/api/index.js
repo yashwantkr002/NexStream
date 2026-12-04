@@ -1,33 +1,29 @@
-import dotenv from 'dotenv';
-import { dbConnect } from '../src/db/dbConnect.js';
-import { app } from '../src/app.js';
 
-// Load environment variables
-dotenv.config({ path: './.env' });
+import dotenv from "dotenv";
 
-// Initialize database connection on cold start
-let dbConnected = false;
+dotenv.config({ path: "./.env" });
 
-async function initializeDb() {
-    if (!dbConnected) {
-        try {
-            await dbConnect();
-            dbConnected = true;
-            console.log('✓ Database connected for Vercel');
-        } catch (error) {
-            console.error('✗ Database connection failed:', error);
-            throw error;
-        }
-    }
+import { dbConnect } from "../src/db/dbConnect.js";
+
+// Load app after environment initialization.
+const { app } = await import("../src/app.js");
+
+export default async function handler(req, res) {
+  try {
+    await dbConnect();
+  } catch (error) {
+    console.error(
+      "NexStream database initialization failed:",
+      error?.name || "UnknownError"
+    );
+
+    return res.status(503).json({
+      success: false,
+      platform: "NexStream",
+      message: "Service temporarily unavailable",
+      statusCode: 503,
+    });
+  }
+
+  return app(req, res);
 }
-
-// Vercel serverless handler
-export default async (req, res) => {
-    // Initialize database on first request
-    if (!dbConnected) {
-        await initializeDb();
-    }
-
-    // Handle the request with Express app
-    return app(req, res);
-};
