@@ -77,35 +77,50 @@ A comprehensive YouTube-like backend API built with Node.js, Express, and MongoD
 
 The server will run on `http://127.0.0.1:3000` (or your configured PORT)
 
+
 ## Environment Variables
 
-Create a `.env` file in the root directory with the following variables:
+Create a `.env` file in the `NexStream_Backend` root directory.
 
-```env
-PORT=3000
-MONGODB_URI=your_mongodb_connection_string
+Use `.env.example` as the configuration reference.
 
-# JWT Configuration
-JWT_SECRET=your_jwt_secret_key
-JWT_EXPIRE=7d
+### Required Variables
 
-# Cloudinary Configuration
-CLOUDINARY_NAME=your_cloudinary_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+| Variable | Purpose |
+|---|---|
+| PORT | Backend HTTP server port |
+| NODE_ENV | Application environment |
+| MONGODB_URI | MongoDB connection string |
+| DATABASE_NAME | MongoDB database name |
+| ACCESS_TOKEN_SECRET | JWT access-token signing secret |
+| REFRESH_TOKEN_SECRET | JWT refresh-token signing secret |
+| CLOUDINARY_CLOUD_NAME | Cloudinary cloud name |
+| CLOUDINARY_API_KEY | Cloudinary API key |
+| CLOUDINARY_API_SECRET | Cloudinary API secret |
+| EMAIL_USER | Gmail sender account |
+| EMAIL_PASS | Gmail application password |
+| CORS_ORIGIN | Allowed frontend origins |
 
-# Email Service Configuration
-EMAIL_HOST=your_email_host
-EMAIL_USER=your_email_address
-EMAIL_PASSWORD=your_email_password
-EMAIL_FROM=sender_email_address
+### Optional Variables
 
-# Frontend URL (for CORS)
-CORS_ORIGIN=http://localhost:3000
+| Variable | Purpose |
+|---|---|
+| ACCESS_TOKEN_EXPIRY | Access token lifetime; defaults to `1d` |
+| REFRESH_TOKEN_EXPIRY | Refresh token lifetime; defaults to `10d` |
+| VALKEY_URL | Valkey/Redis connection URL |
+| VERCEL | Vercel environment indicator; set automatically by Vercel |
 
-# Node Environment
-NODE_ENV=development
-```
+### Important Configuration Notes
+
+- Use strong, independently generated secrets for access and refresh tokens.
+- Use a Gmail App Password for `EMAIL_PASS`, not your normal Gmail password.
+- `CORS_ORIGIN` supports comma-separated frontend origins.
+- The Vite development frontend normally runs on port `5173`.
+- The local backend development port is configured as `8000`.
+- `VALKEY_URL` is optional. The cache module defaults to local Redis.
+- Never commit `.env` or real credentials to GitHub.
+- Configure production environment variables through the deployment provider.
+
 
 ## Project Structure
 
