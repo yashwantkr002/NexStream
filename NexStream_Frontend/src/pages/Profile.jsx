@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { updateProfile, changePassword, clearError } from '../store/slices/authSlice';
 import { addNotification } from '../store/slices/uiSlice';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { getNewPasswordValidationError } from '../utils/password.validation.js';
 
 const Profile = () => {
   const dispatch = useDispatch();
@@ -90,9 +91,13 @@ const Profile = () => {
       return;
     }
     
-    if (passwordData.newPassword.length < 6) {
+    const passwordError = getNewPasswordValidationError(
+      passwordData.newPassword
+    );
+
+    if (passwordError) {
       dispatch(addNotification({
-        message: 'Password must be at least 6 characters long',
+        message: passwordError,
         type: 'error'
       }));
       return;
