@@ -32,8 +32,6 @@ export const useLogin = () => {
 
     if (name === "password") {
       if (!value) error = "Password required";
-      else if (value.length < 6)
-        error = "Minimum 6 characters";
     }
 
     return error;
