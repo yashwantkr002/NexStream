@@ -13,6 +13,10 @@ export const getNewPasswordValidationError = (password) => {
     return `Password must be at least ${MIN_PASSWORD_LENGTH} characters long`;
   }
 
+  if (/^\s+$/u.test(password)) {
+    return "Password cannot contain only whitespace";
+  }
+
   // bcrypt processes at most 72 UTF-8 bytes.
   const byteLength = Buffer.byteLength(password, "utf8");
 
