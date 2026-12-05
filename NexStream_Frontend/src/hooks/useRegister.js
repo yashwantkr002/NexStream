@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { register } from "../store/slices/authSlice";
 import { addNotification } from "../store/slices/uiSlice";
+import { getNewPasswordValidationError } from "../utils/password.validation.js";
 
 const getErrorMessage = (err, fallback = "Something went wrong") => {
   if (typeof err === "string") return err;
@@ -38,8 +39,12 @@ export const useRegister = () => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
       newErrors.email = "Invalid email";
 
-    if (formData.password.length < 6)
-      newErrors.password = "Minimum 6 characters";
+    const passwordError =
+      getNewPasswordValidationError(formData.password);
+
+    if (passwordError) {
+      newErrors.password = passwordError;
+    }
 
     if (formData.password !== formData.confirmPassword)
       newErrors.confirmPassword = "Passwords do not match";
@@ -67,9 +72,21 @@ export const useRegister = () => {
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
       )
         newErrors.email = "Invalid email";
-      else if (name === "password" && value.length < 6)
-        newErrors.password = "Minimum 6 characters";
-      else if (
+      else if (name === "password") {
+        const passwordError = getNewPasswordValidationError(value);
+
+        if (passwordError) {
+          newErrors.password = passwordError;
+        } else {
+          delete newErrors.password;
+        }
+
+        if (formData.confirmPassword && value !== formData.confirmPassword) {
+          newErrors.confirmPassword = "Passwords do not match";
+        } else {
+          delete newErrors.confirmPassword;
+        }
+      } else if (
         name === "confirmPassword" &&
         value !== formData.password
       )
