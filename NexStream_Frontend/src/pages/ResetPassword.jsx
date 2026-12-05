@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { resetPassword } from "../store/slices/authSlice";
+import { getNewPasswordValidationError } from "../utils/password.validation.js";
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
@@ -22,6 +23,13 @@ const ResetPassword = () => {
 
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match.");
+      return;
+    }
+
+    const passwordError = getNewPasswordValidationError(newPassword);
+
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
 
