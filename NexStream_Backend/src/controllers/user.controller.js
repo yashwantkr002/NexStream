@@ -149,7 +149,7 @@ export const register = asyncHandler(async (req, res) => {
     await generateAccessAndRefreshTokens(user._id);
 
   const safeUser = await User.findById(user._id).select(
-    "-password -refreshToken -passwordResetToken -passwordResetExpires"
+    "-password -refreshToken -passwordResetToken -passwordResetExpires -tokenVersion"
   );
 
   return res
@@ -193,7 +193,7 @@ export const login = asyncHandler(async (req, res) => {
     await generateAccessAndRefreshTokens(user._id);
 
   const safeUser = await User.findById(user._id).select(
-    "-password -refreshToken -passwordResetToken -passwordResetExpires"
+    "-password -refreshToken -passwordResetToken -passwordResetExpires -tokenVersion"
   );
 
   return res
@@ -446,7 +446,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
 
 export const getCurrentUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id).select(
-    "-password -refreshToken -passwordResetToken -passwordResetExpires"
+    "-password -refreshToken -passwordResetToken -passwordResetExpires -tokenVersion"
   );
 
   if (!user) {
@@ -502,7 +502,9 @@ export const updateUserProfile = asyncHandler(async (req, res) => {
     req.user._id,
     { $set: updateFields },
     { new: true, runValidators: true }
-  ).select("-password -refreshToken -passwordResetToken -passwordResetExpires");
+  ).select(
+    "-password -refreshToken -passwordResetToken -passwordResetExpires -tokenVersion"
+  );
 
   if (!updatedUser) {
     throw new ApiError(404, "User account not found");
