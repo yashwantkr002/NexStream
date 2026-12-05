@@ -1,4 +1,3 @@
-
 import { User } from "../models/user.model.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
@@ -7,6 +6,7 @@ import { uploadItem } from "../utils/cloudinary.js";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { sendEmail } from "../utils/sendEmail.js";
+import { getNewPasswordValidationError } from "../utils/password.validation.js";
 
 const hashToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
@@ -103,15 +103,19 @@ export const register = asyncHandler(async (req, res) => {
     throw new ApiError(400, "All registration fields are required");
   }
 
+  const passwordValidationError =
+    getNewPasswordValidationError(password);
+
+  if (passwordValidationError) {
+    throw new ApiError(400, passwordValidationError);
+  }
+
   const normalizedUsername = username.trim().toLowerCase();
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedFullName = fullName.trim();
 
   const existingUser = await User.findOne({
-    $or: [
-      { username: normalizedUsername },
-      { email: normalizedEmail },
-    ],
+    $or: [{ username: normalizedUsername }, { email: normalizedEmail }],
   });
 
   if (existingUser) {
@@ -140,13 +144,12 @@ export const register = asyncHandler(async (req, res) => {
     fullName: normalizedFullName,
     password,
     avatar: avatar.secure_url || avatar.url,
-    coverImage: coverImage
-      ? coverImage.secure_url || coverImage.url
-      : "",
+    coverImage: coverImage ? coverImage.secure_url || coverImage.url : "",
   });
 
-  const { accessToken, refreshToken } =
-    await generateAccessAndRefreshTokens(user._id);
+  const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(
+    user._id
+  );
 
   const safeUser = await User.findById(user._id).select(
     "-password -refreshToken -passwordResetToken -passwordResetExpires -tokenVersion"
@@ -189,8 +192,9 @@ export const login = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Invalid email, username, or password");
   }
 
-  const { accessToken, refreshToken } =
-    await generateAccessAndRefreshTokens(user._id);
+  const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(
+    user._id
+  );
 
   const safeUser = await User.findById(user._id).select(
     "-password -refreshToken -passwordResetToken -passwordResetExpires -tokenVersion"
@@ -201,11 +205,7 @@ export const login = asyncHandler(async (req, res) => {
     .cookie("accessToken", accessToken, getAccessCookieOptions())
     .cookie("refreshToken", refreshToken, getRefreshCookieOptions())
     .json(
-      new ApiResponse(
-        200,
-        { user: safeUser, accessToken },
-        "Login successful"
-      )
+      new ApiResponse(200, { user: safeUser, accessToken }, "Login successful")
     );
 });
 
@@ -314,6 +314,13 @@ export const changePassword = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Current and new passwords are required");
   }
 
+  const passwordValidationError =
+    getNewPasswordValidationError(newPassword);
+
+  if (passwordValidationError) {
+    throw new ApiError(400, passwordValidationError);
+  }
+
   const user = await User.findById(req.user._id);
 
   if (!user) {
@@ -336,13 +343,7 @@ export const changePassword = asyncHandler(async (req, res) => {
 
   return clearAuthCookies(res)
     .status(200)
-    .json(
-      new ApiResponse(
-        200,
-        {},
-        "Password changed. Please log in again."
-      )
-    );
+    .json(new ApiResponse(200, {}, "Password changed. Please log in again."));
 });
 
 export const resetPassword = asyncHandler(async (req, res) => {
@@ -355,6 +356,13 @@ export const resetPassword = asyncHandler(async (req, res) => {
     !newPassword
   ) {
     throw new ApiError(400, "Reset token and new password are required");
+  }
+
+  const passwordValidationError =
+    getNewPasswordValidationError(newPassword);
+
+  if (passwordValidationError) {
+    throw new ApiError(400, passwordValidationError);
   }
 
   const hashedToken = hashToken(token);
@@ -398,9 +406,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
 
   // Do not reveal whether an email address is registered.
   if (!user) {
-    return res
-      .status(200)
-      .json(new ApiResponse(200, {}, genericMessage));
+    return res.status(200).json(new ApiResponse(200, {}, genericMessage));
   }
 
   const rawToken = crypto.randomBytes(32).toString("hex");
@@ -439,9 +445,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     console.error("Password reset email delivery failed.");
   }
 
-  return res
-    .status(200)
-    .json(new ApiResponse(200, {}, genericMessage));
+  return res.status(200).json(new ApiResponse(200, {}, genericMessage));
 });
 
 export const getCurrentUser = asyncHandler(async (req, res) => {
@@ -512,7 +516,13 @@ export const updateUserProfile = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(new ApiResponse(200, { user: updatedUser }, "Profile updated successfully"));
+    .json(
+      new ApiResponse(
+        200,
+        { user: updatedUser },
+        "Profile updated successfully"
+      )
+    );
 });
 
 export const getWatchHistory = asyncHandler(async (req, res) => {
@@ -530,7 +540,13 @@ export const getWatchHistory = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(new ApiResponse(200, { videos: user.watchHistory }, "Watch history fetched"));
+    .json(
+      new ApiResponse(
+        200,
+        { videos: user.watchHistory },
+        "Watch history fetched"
+      )
+    );
 });
 
 export const addToWatchHistory = asyncHandler(async (req, res) => {
