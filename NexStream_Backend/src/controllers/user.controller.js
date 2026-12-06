@@ -86,7 +86,7 @@ const sendPasswordResetEmail = async (email) => {
   if (!emailResult) {
     await User.updateOne(
       {
-        _id: userId,
+        _id: user._id,
         passwordResetToken: hashedToken,
       },
       {
