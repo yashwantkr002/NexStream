@@ -31,7 +31,13 @@ const scheduleBackgroundTask = (task) => {
   }
 };
 
-const sendPasswordResetEmail = async (userId, email) => {
+const sendPasswordResetEmail = async (email) => {
+  const user = await User.findOne({ email }).select("_id email");
+
+  if (!user) {
+    return;
+  }
+
   const frontendUrl = new URL(
     "/reset-password",
     process.env.FRONTEND_URL || "http://localhost:5173"
@@ -42,7 +48,7 @@ const sendPasswordResetEmail = async (userId, email) => {
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
   const updateResult = await User.updateOne(
-    { _id: userId },
+    { _id: user._id },
     {
       $set: {
         passwordResetToken: hashedToken,
@@ -59,7 +65,7 @@ const sendPasswordResetEmail = async (userId, email) => {
   const resetUrl = frontendUrl.toString();
 
   const emailResult = await sendEmail({
-    to: email,
+    to: user.email,
     subject: "NexStream Password Reset",
     html: `
       <p>We received a request to reset your NexStream password.</p>
@@ -507,16 +513,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   const genericMessage =
     "If an account exists for that email, a password reset link will be sent.";
 
-  const user = await User.findOne({ email }).select("_id email");
-
-  if (user) {
-    scheduleBackgroundTask(() =>
-      sendPasswordResetEmail(user._id, user.email)
-    );
-  } else {
-    // Keep the response path consistent for unknown email addresses.
-    scheduleBackgroundTask(async () => {});
-  }
+  scheduleBackgroundTask(() => sendPasswordResetEmail(email));
 
   return res
     .status(200)
