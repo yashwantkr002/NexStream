@@ -7,7 +7,7 @@ import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { sendEmail } from "../utils/sendEmail.js";
 import { getNewPasswordValidationError } from "../utils/password.validation.js";
-
+import bcrypt from "bcrypt";
 const hashToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
 
@@ -103,8 +103,7 @@ export const register = asyncHandler(async (req, res) => {
     throw new ApiError(400, "All registration fields are required");
   }
 
-  const passwordValidationError =
-    getNewPasswordValidationError(password);
+  const passwordValidationError = getNewPasswordValidationError(password);
 
   if (passwordValidationError) {
     throw new ApiError(400, passwordValidationError);
@@ -314,8 +313,7 @@ export const changePassword = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Current and new passwords are required");
   }
 
-  const passwordValidationError =
-    getNewPasswordValidationError(newPassword);
+  const passwordValidationError = getNewPasswordValidationError(newPassword);
 
   if (passwordValidationError) {
     throw new ApiError(400, passwordValidationError);
@@ -358,8 +356,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Reset token and new password are required");
   }
 
-  const passwordValidationError =
-    getNewPasswordValidationError(newPassword);
+  const passwordValidationError = getNewPasswordValidationError(newPassword);
 
   if (passwordValidationError) {
     throw new ApiError(400, passwordValidationError);
@@ -367,22 +364,45 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
   const hashedToken = hashToken(token);
 
-  const user = await User.findOne({
+  // Initial lookup avoids expensive hashing for invalid tokens.
+  const resetCandidate = await User.findOne({
     passwordResetToken: hashedToken,
     passwordResetExpires: { $gt: new Date() },
-  }).select("+passwordResetToken +passwordResetExpires");
+  }).select("_id");
 
-  if (!user) {
+  if (!resetCandidate) {
     throw new ApiError(400, "Invalid or expired password reset token");
   }
 
-  user.password = newPassword;
-  user.passwordResetToken = undefined;
-  user.passwordResetExpires = undefined;
-  user.refreshToken = "";
-  user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+  // findOneAndUpdate/updateOne does not execute the pre-save hook.
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-  await user.save();
+  // Atomically consume the token and update the password.
+  const updateResult = await User.updateOne(
+    {
+      _id: resetCandidate._id,
+      passwordResetToken: hashedToken,
+      passwordResetExpires: { $gt: new Date() },
+    },
+    {
+      $set: {
+        password: hashedPassword,
+        refreshToken: "",
+      },
+      $unset: {
+        passwordResetToken: 1,
+        passwordResetExpires: 1,
+      },
+      $inc: {
+        tokenVersion: 1,
+      },
+    }
+  );
+
+  // Another request may already have consumed this token.
+  if (updateResult.matchedCount !== 1) {
+    throw new ApiError(400, "Invalid or expired password reset token");
+  }
 
   return clearAuthCookies(res)
     .status(200)
