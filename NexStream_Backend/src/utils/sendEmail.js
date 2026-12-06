@@ -115,10 +115,12 @@ const generateOTPEmailHTML = (otp) => {
  * 🚀 CENTRALIZED MAIL DELIVERY PIPELINE SYSTEM
  * 'otp' पैरामीटर पास करने पर यह आटोमेटिकली प्रीमियम NexStream HTML लोड कर देगा।
  */
-export const sendEmail = async ({ to, subject, html, otp }) => {
+export const sendEmail = async ({ to, subject, html, text, otp }) => {
   try {
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.warn("⚠️ NexStream Notification Mailer: Credentials not configured.");
+      console.warn(
+        "⚠️ NexStream Notification Mailer: Credentials not configured."
+      );
       return false;
     }
 
@@ -132,7 +134,12 @@ export const sendEmail = async ({ to, subject, html, otp }) => {
 
     // ⚡ अगर आर्ग्यूमेंट्स में 'otp' पास हुआ है, तो ऑटो-जनरेटेड प्रीमियम टेम्पलेट इन्जेक्ट करें
     const emailBodyHTML = otp ? generateOTPEmailHTML(otp) : html;
-    const plainTextFallback = otp ? `Your NexStream verification code token is: ${otp}. Valid for 5 minutes.` : "NexStream Platform Notification Alert Vector.";
+    const plainTextFallback =
+      typeof text === "string" && text.trim()
+        ? text
+        : otp
+          ? `Your NexStream verification code token is: ${otp}. Valid for 5 minutes.`
+          : "NexStream Platform Notification Alert Vector.";
 
     const mailOptions = {
       from: `"NexStream Platforms" <${process.env.EMAIL_USER}>`,
@@ -145,7 +152,10 @@ export const sendEmail = async ({ to, subject, html, otp }) => {
     const info = await transporter.sendMail(mailOptions);
     return info;
   } catch (error) {
-    console.error("❌ NexStream SMTP Mail Delivery Engine Failed:", error.message);
+    console.error(
+      "❌ NexStream SMTP Mail Delivery Engine Failed:",
+      error.message
+    );
     return false;
   }
 };

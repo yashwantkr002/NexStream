@@ -8,8 +8,93 @@ import jwt from "jsonwebtoken";
 import { sendEmail } from "../utils/sendEmail.js";
 import { getNewPasswordValidationError } from "../utils/password.validation.js";
 import bcrypt from "bcrypt";
+import { waitUntil } from "@vercel/functions";
+
 const hashToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
+
+const isVercelEnvironment =
+  process.env.VERCEL === "1" || process.env.VERCEL === "true";
+
+const scheduleBackgroundTask = (task) => {
+  const taskPromise = Promise.resolve()
+    .then(task)
+    .catch((error) => {
+      console.error(
+        "Password reset background task failed:",
+        error?.message || "Unknown error"
+      );
+    });
+
+  if (isVercelEnvironment) {
+    waitUntil(taskPromise);
+  }
+};
+
+const sendPasswordResetEmail = async (userId, email) => {
+  const frontendUrl = new URL(
+    "/reset-password",
+    process.env.FRONTEND_URL || "http://localhost:5173"
+  );
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const hashedToken = hashToken(rawToken);
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+  const updateResult = await User.updateOne(
+    { _id: userId },
+    {
+      $set: {
+        passwordResetToken: hashedToken,
+        passwordResetExpires: expiresAt,
+      },
+    }
+  );
+
+  if (updateResult.matchedCount !== 1) {
+    return;
+  }
+
+  frontendUrl.searchParams.set("token", rawToken);
+  const resetUrl = frontendUrl.toString();
+
+  const emailResult = await sendEmail({
+    to: email,
+    subject: "NexStream Password Reset",
+    html: `
+      <p>We received a request to reset your NexStream password.</p>
+      <p><a href="${resetUrl}">Reset your password</a></p>
+      <p>This link expires in one hour. If you did not request this,
+      you can ignore this email.</p>
+    `,
+    text: [
+      "We received a request to reset your NexStream password.",
+      "",
+      `Reset your password: ${resetUrl}`,
+      "",
+      "This link expires in one hour.",
+      "If you did not request this, you can ignore this email.",
+    ].join("\n"),
+  });
+
+  if (!emailResult) {
+    await User.updateOne(
+      {
+        _id: userId,
+        passwordResetToken: hashedToken,
+      },
+      {
+        $unset: {
+          passwordResetToken: 1,
+          passwordResetExpires: 1,
+        },
+      }
+    );
+
+    console.error("Password reset email delivery failed.");
+  }
+};
+
 
 const durationToMs = (duration, fallbackMs) => {
   if (typeof duration === "number" && Number.isFinite(duration)) {
@@ -422,50 +507,20 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   const genericMessage =
     "If an account exists for that email, a password reset link will be sent.";
 
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ email }).select("_id email");
 
-  // Do not reveal whether an email address is registered.
-  if (!user) {
-    return res.status(200).json(new ApiResponse(200, {}, genericMessage));
+  if (user) {
+    scheduleBackgroundTask(() =>
+      sendPasswordResetEmail(user._id, user.email)
+    );
+  } else {
+    // Keep the response path consistent for unknown email addresses.
+    scheduleBackgroundTask(async () => {});
   }
 
-  const rawToken = crypto.randomBytes(32).toString("hex");
-
-  user.passwordResetToken = hashToken(rawToken);
-  user.passwordResetExpires = new Date(Date.now() + 60 * 60 * 1000);
-
-  await user.save({ validateBeforeSave: false });
-
-  const frontendUrl = new URL(
-    "/reset-password",
-    process.env.FRONTEND_URL || "http://localhost:5173"
-  );
-
-  frontendUrl.searchParams.set("token", rawToken);
-
-  const emailResult = await sendEmail({
-    to: user.email,
-    subject: "NexStream Password Reset",
-    html: `
-      <p>We received a request to reset your NexStream password.</p>
-      <p>
-        <a href="${frontendUrl.toString()}">Reset your password</a>
-      </p>
-      <p>This link expires in one hour. If you did not request this,
-      you can ignore this email.</p>
-    `,
-  });
-
-  if (!emailResult) {
-    user.passwordResetToken = undefined;
-    user.passwordResetExpires = undefined;
-
-    await user.save({ validateBeforeSave: false });
-
-    console.error("Password reset email delivery failed.");
-  }
-
-  return res.status(200).json(new ApiResponse(200, {}, genericMessage));
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, genericMessage));
 });
 
 export const getCurrentUser = asyncHandler(async (req, res) => {

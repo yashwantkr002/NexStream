@@ -16,6 +16,7 @@
   "author": "yashwant kumar das",
   "license": "ISC",
   "dependencies": {
+    "@vercel/functions": "^3.12.1",
     "bcrypt": "^6.0.0",
     "body-parser": "^2.2.0",
     "cloudinary": "^2.6.1",
@@ -33,11 +34,14 @@
     "mongoose-aggregate-paginate-v2": "^1.1.4",
     "multer": "^2.0.1",
     "node-cache": "^5.1.2",
-    "nodemailer": "^9.0.1",
+    "nodemailer": "^10.6.3",
     "prettier": "^3.5.3",
     "serverless-http": "^4.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.10"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true
   }
 }
