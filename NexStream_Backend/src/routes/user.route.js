@@ -15,7 +15,7 @@ import {
   clearWatchHistory,
 } from "../controllers/user.controller.js";
 
-import { upload } from "../middlewares/multer.middleware.js";
+import { upload, imageUpload } from "../middlewares/multer.middleware.js";
 import { isAuthenticated } from "../middlewares/auth.middleware.js";
 
 const router = Router();
@@ -39,7 +39,15 @@ router.post("/logout", isAuthenticated, logout);
 
 // Profile management
 router.get("/current-user", isAuthenticated, getCurrentUser);
-router.patch("/update-profile", isAuthenticated, updateUserProfile);
+router.patch(
+  "/update-profile",
+  isAuthenticated,
+  imageUpload.fields([
+    { name: "avatar", maxCount: 1 },
+    { name: "coverImage", maxCount: 1 },
+  ]),
+  updateUserProfile
+);
 router.post("/change-password", isAuthenticated, changePassword);
 
 // Password recovery
