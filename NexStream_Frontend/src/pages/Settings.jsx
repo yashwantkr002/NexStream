@@ -14,6 +14,7 @@ const Settings = () => {
   const [activeTab, setActiveTab] = useState('account');
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [avatarFile, setAvatarFile] = useState(null);
   const [userSettings, setUserSettings] = useState({
     account: {
       username: '',
@@ -138,13 +139,18 @@ const Settings = () => {
             throw new Error('Name, username and email are required.');
           }
 
-          const result = await dispatch(
-            updateUserProfile({
-              fullName,
-              username,
-              email,
-            })
-          ).unwrap();
+      const formData = new FormData();
+      formData.append('fullName', fullName);
+      formData.append('username', username);
+      formData.append('email', email);
+
+      if (avatarFile) {
+        formData.append('avatar', avatarFile);
+      }
+
+      const result = await dispatch(
+        updateUserProfile(formData)
+      ).unwrap();
 
           const updatedUser = result.user;
 
@@ -163,7 +169,9 @@ const Settings = () => {
             },
           }));
 
-          dispatch(
+      setAvatarFile(null);
+
+      dispatch(
             addNotification({
               message: 'Account profile updated successfully.',
               type: 'success',
@@ -206,19 +214,50 @@ const Settings = () => {
 
   // Avatar upload handler
   const handleAvatarChange = (e) => {
-    const file = e.target.files && e.target.files[0];
+    const file = e.target.files?.[0];
+
     if (!file) return;
-    // Optionally: validate file type/size here
+
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      dispatch(addNotification({
+        message: 'Only JPEG, PNG and WebP images are allowed.',
+        type: 'error',
+      }));
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      dispatch(addNotification({
+        message: 'Image size must not exceed 5 MB.',
+        type: 'error',
+      }));
+      e.target.value = '';
+      return;
+    }
+
+    setAvatarFile(file);
+
     const reader = new FileReader();
+
     reader.onloadend = () => {
-      setUserSettings(prev => ({
+      if (typeof reader.result !== 'string') return;
+
+      setUserSettings((prev) => ({
         ...prev,
         account: {
           ...prev.account,
-          avatar: reader.result // This is a base64 preview; for production, upload to server/cloud
-        }
+          avatar: reader.result,
+        },
       }));
     };
+
     reader.readAsDataURL(file);
   };
 
