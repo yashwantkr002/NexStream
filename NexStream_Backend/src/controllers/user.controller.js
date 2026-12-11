@@ -2,7 +2,7 @@ import { User } from "../models/user.model.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { uploadItem } from "../utils/cloudinary.js";
+import { uploadItem, deleteFromCloudinary } from "../utils/cloudinary.js";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { sendEmail } from "../utils/sendEmail.js";
@@ -554,8 +554,23 @@ export const updateUserProfile = asyncHandler(async (req, res) => {
     email: email.trim().toLowerCase(),
   };
 
+  let avatarAsset = null;
+  let coverAsset = null;
+
+  const existingUser = await User.findOne({
+    _id: { $ne: req.user._id },
+    $or: [
+      { username: updateFields.username },
+      { email: updateFields.email },
+    ],
+  }).select("_id");
+
+  if (existingUser) {
+    throw new ApiError(409, "Username or email is already in use");
+  }
+
   if (req.files?.avatar?.[0]) {
-    const avatarAsset = await uploadItem(req.files.avatar[0].path);
+      avatarAsset = await uploadItem(req.files.avatar[0].path);
 
     if (!avatarAsset?.secure_url && !avatarAsset?.url) {
       throw new ApiError(500, "Avatar upload failed");
@@ -565,7 +580,7 @@ export const updateUserProfile = asyncHandler(async (req, res) => {
   }
 
   if (req.files?.coverImage?.[0]) {
-    const coverAsset = await uploadItem(req.files.coverImage[0].path);
+      coverAsset = await uploadItem(req.files.coverImage[0].path);
 
     if (!coverAsset?.secure_url && !coverAsset?.url) {
       throw new ApiError(500, "Cover image upload failed");
@@ -574,13 +589,44 @@ export const updateUserProfile = asyncHandler(async (req, res) => {
     updateFields.coverImage = coverAsset.secure_url || coverAsset.url;
   }
 
-  const updatedUser = await User.findByIdAndUpdate(
-    req.user._id,
-    { $set: updateFields },
-    { new: true, runValidators: true }
-  ).select(
-    "-password -refreshToken -passwordResetToken -passwordResetExpires -tokenVersion"
-  );
+  let updatedUser;
+
+  try {
+    updatedUser = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: updateFields },
+      { new: true, runValidators: true }
+    ).select(
+      "-password -refreshToken -passwordResetToken -passwordResetExpires -tokenVersion"
+    );
+  } catch (error) {
+    // Remove newly uploaded assets if the database update fails.
+    await Promise.all([
+      avatarAsset?.public_id
+        ? deleteFromCloudinary(avatarAsset.public_id)
+        : Promise.resolve(),
+      coverAsset?.public_id
+        ? deleteFromCloudinary(coverAsset.public_id)
+        : Promise.resolve(),
+    ]);
+
+    if (error?.code === 11000) {
+      const duplicateField =
+        Object.keys(error.keyPattern ?? {})[0] ||
+        Object.keys(error.keyValue ?? {})[0];
+
+      const message =
+        duplicateField === "username"
+          ? "Username is already in use"
+          : duplicateField === "email"
+            ? "Email is already in use"
+            : "Username or email is already in use";
+
+      throw new ApiError(409, message);
+    }
+
+    throw error;
+  }
 
   if (!updatedUser) {
     throw new ApiError(404, "User account not found");
