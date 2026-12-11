@@ -235,21 +235,11 @@ const authSlice = createSlice({
     },
     saveUserSettings: (state, action) => {
       const settings = action.payload || {};
-      // persist full settings object separately
+
       try {
         localStorage.setItem("userSettings", JSON.stringify(settings));
-      } catch (e) {
-        console.warn("Failed to persist userSettings to localStorage", e);
-      }
-
-      // If account info included, merge into `state.user` and localStorage `user`
-      if (settings.account) {
-        state.user = { ...(state.user || {}), ...settings.account };
-        try {
-          localStorage.setItem("user", JSON.stringify(state.user));
-        } catch (e) {
-          console.warn("Failed to update user in localStorage", e);
-        }
+      } catch (error) {
+        console.warn("Failed to persist userSettings:", error);
       }
     },
   },
